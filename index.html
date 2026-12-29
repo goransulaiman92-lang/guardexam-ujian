@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GuardExam Pro — Sistem Ujian Online Anti-Curang</title>
-    <!-- Tailwind CSS CDN -->
+    <title>GuardExam Pro — Sistem Ujian Online AntQ
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -423,11 +422,15 @@
                             <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between text-sm font-bold text-indigo-950 select-none hover:bg-indigo-50 transition">
                                 <div class="flex items-center space-x-2">
                                     <span class="w-6 h-6 rounded-full bg-indigo-200 text-indigo-800 text-xs font-bold flex items-center justify-center shrink-0">3</span>
-                                    <span>Tambahkan Gambar, Video, atau Batas Waktu <span class="font-normal text-indigo-700 text-xs">(Opsional)</span></span>
+                                    <span>Atur Bobot Skor, Gambar, Video, atau Batas Waktu <span class="font-normal text-indigo-700 text-xs">(Opsional)</span></span>
                                 </div>
                                 <span class="text-indigo-500 text-xs group-open:rotate-180 transition-transform">▼</span>
                             </summary>
-                            <div class="px-4 pb-4 pt-2 border-t border-indigo-100/80 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="px-4 pb-4 pt-2 border-t border-indigo-100/80 grid grid-cols-1 sm:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-indigo-900 mb-1">Bobot Skor / Poin Soal</label>
+                                    <input type="number" id="new-q-score" min="1" max="1000" value="10" placeholder="Default: 10" class="w-full px-3 py-2 rounded-xl border border-indigo-300 text-xs font-bold bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Link Gambar</label>
                                     <input type="url" id="new-q-image" placeholder="https://.../gambar.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
@@ -772,7 +775,7 @@
 
         const defaultQuestions = [
             {
-                id: 101, type: 'mcq', active: true,
+                id: 101, type: 'mcq', active: true, score: 10,
                 text: 'API bawaan browser yang digunakan untuk mendeteksi apakah pengguna berpindah tab adalah...',
                 imageUrl: '', videoUrl: '', timeLimit: 45,
                 options: ['Geolocation API', 'Page Visibility API', 'Canvas API', 'Fetch API'],
@@ -1235,6 +1238,7 @@
             const type = document.getElementById('new-q-type').value;
             const newQ = {
                 id: Date.now(), type, active: true,
+                score: Math.max(1, parseInt(document.getElementById('new-q-score')?.value, 10) || 10),
                 text: document.getElementById('new-q-text').value.trim(),
                 imageUrl: document.getElementById('new-q-image').value.trim(),
                 videoUrl: document.getElementById('new-q-video').value.trim(),
@@ -1260,6 +1264,14 @@
             renderDosenQuestions();
             showToast(q.active ? 'Soal diaktifkan untuk ujian.' : 'Soal dinonaktifkan sementara.', 'info');
         }
+        function updateQuestionScore(id, val) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+            q.score = Math.max(1, parseInt(val, 10) || 10);
+            saveToStorage(KEY_QUESTIONS, questions);
+            syncCurrentExamToList();
+            showToast(`Bobot skor soal diperbarui menjadi ${q.score} poin.`, 'success');
+        }
         function deleteQuestion(id) {
             questions = questions.filter(q => q.id !== id);
             saveToStorage(KEY_QUESTIONS, questions);
@@ -1284,6 +1296,7 @@
 
             const rows = filtered.map(({ q, globalIdx }) => {
                 const isActive = q.active !== false;
+                const qScore = q.score || 10;
                 return `<div class="p-3.5 rounded-2xl border ${isActive ? 'border-emerald-200 bg-white' : 'border-slate-200 bg-slate-50/70 opacity-65'} flex items-start justify-between gap-3">
                     <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
                         <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleQuestionActive(${q.id})" class="mt-1 h-4 w-4 accent-emerald-600 rounded shrink-0">
@@ -1296,7 +1309,14 @@
                             <p class="text-sm text-slate-700 mt-1 break-words">${q.text}</p>
                         </div>
                     </label>
-                    <button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-xs font-bold shrink-0 px-2 py-1">Hapus</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-1" title="Bobot Skor Soal">
+                            <input type="number" min="1" max="1000" value="${qScore}" onchange="updateQuestionScore(${q.id}, this.value)"
+                                class="w-12 text-xs font-extrabold text-indigo-800 bg-transparent text-center outline-none">
+                            <span class="text-[10px] font-bold text-indigo-600">pt</span>
+                        </div>
+                        <button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-xs font-bold px-2 py-1">Hapus</button>
+                    </div>
                 </div>`;
             }).join('');
 
@@ -1397,16 +1417,18 @@
         });
 
         function calculateAutoScore() {
-            let correctCount = 0, gradable = 0;
-            questions.forEach(q => {
+            const activeQs = questions.filter(q => q.active !== false);
+            let earnedPoints = 0, totalPoints = 0;
+            activeQs.forEach(q => {
                 if (q.type === 'mcq' || q.type === 'tf' || q.type === 'short') {
-                    gradable++;
+                    const weight = Number(q.score) > 0 ? Number(q.score) : 10;
+                    totalPoints += weight;
                     const ans = runtime.answers[q.id];
-                    if (q.type === 'short' && typeof ans === 'string' && ans.trim().toLowerCase() === String(q.correct).trim().toLowerCase()) correctCount++;
-                    else if (ans === q.correct) correctCount++;
+                    if (q.type === 'short' && typeof ans === 'string' && ans.trim().toLowerCase() === String(q.correct).trim().toLowerCase()) earnedPoints += weight;
+                    else if (ans === q.correct) earnedPoints += weight;
                 }
             });
-            return gradable > 0 ? Math.round((correctCount / gradable) * 100) : 0;
+            return totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
         }
 
         function recordResult(isCheating) {
