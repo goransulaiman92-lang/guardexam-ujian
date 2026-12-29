@@ -621,11 +621,6 @@
                     </div>
                 </div>
             </div>
-
-            <button type="button" onclick="triggerViolation('Simulasi Uji Coba Pindah Tab')"
-                class="fixed bottom-4 right-4 z-40 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-3 rounded-full shadow-xl border-2 border-white flex items-center space-x-2 transition transform hover:scale-105">
-                <span>Simulasi Pindah Tab</span>
-            </button>
         </section>
 
         <!-- VIEW 3C: HASIL -->
@@ -1138,38 +1133,29 @@
             badge.textContent = `${doneCount} / ${steps.length} Terverifikasi`;
             grid.innerHTML = steps.map(s => `
                 <div class="p-3.5 rounded-2xl border ${s.ok ? 'border-emerald-200 bg-emerald-50/70' : 'border-slate-200 bg-slate-50'} flex items-start space-x-3">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${s.ok ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'}">${s.ok ? '✓' : '!'}</span>
-                    <div><p class="text-xs font-bold">${s.title}</p><p class="text-[11px] text-slate-500">${s.ok ? s.okText : s.waitText}</p></div>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5 ${s.ok ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">${s.ok ? '✓' : '!'}</span>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-900 truncate">${s.title}</p>
+                        <p class="text-[11px] ${s.ok ? 'text-emerald-700' : 'text-slate-500'} mt-0.5">${s.ok ? s.okText : s.waitText}</p>
+                    </div>
                 </div>
             `).join('');
         }
 
-        function logoutDosen() { switchView('home'); }
-        function switchDosenTab(tab) {
-            ['settings', 'questions', 'results'].forEach(t => {
-                document.getElementById(`dosen-panel-${t}`).classList.add('hidden');
-                document.getElementById(`dtab-${t}`).className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
-            });
-            document.getElementById(`dosen-panel-${tab}`).classList.remove('hidden');
-            document.getElementById(`dtab-${tab}`).className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
-            if (tab === 'questions') renderDosenQuestions();
-            if (tab === 'results') renderDosenResults();
-        }
-
         function loadDosenUI() {
             renderExamSelector();
-            document.getElementById('set-exam-title').value = settings.title;
-            document.getElementById('set-exam-code').value = settings.code;
-            document.getElementById('set-exam-duration').value = settings.duration;
-            document.getElementById('set-gdrive-link').value = settings.gdrive;
+            document.getElementById('set-exam-title').value = settings.title || '';
+            document.getElementById('set-exam-code').value = settings.code || '';
+            document.getElementById('set-exam-duration').value = settings.duration || 15;
+            document.getElementById('set-gdrive-link').value = settings.gdrive || '';
             document.getElementById('set-exam-open').value = settings.openAt || '';
             document.getElementById('set-exam-close').value = settings.closeAt || '';
             document.getElementById('set-per-q-timer').checked = !!settings.enablePerQuestionTimer;
             document.getElementById('set-show-score').checked = settings.showScoreAtEnd !== false;
-            const pRadio = document.querySelector(`input[name="set-penalty"][value="${settings.penaltyMode || 3}"]`);
-            if (pRadio) pRadio.checked = true;
+            const penRadio = document.querySelector(`input[name="set-penalty"][value="${settings.penaltyMode || 3}"]`);
+            if (penRadio) penRadio.checked = true;
             document.getElementById('dosen-q-count').textContent = questions.length;
-            document.getElementById('dosen-r-count').textContent = results.length;
+            document.getElementById('rekap-gdrive-label').textContent = settings.gdrive || '-';
             renderDosenChecklist();
             renderExamQRCode();
             renderNewQuestionInputs();
@@ -1177,12 +1163,64 @@
             renderDosenResults();
         }
 
-        function getStudentPortalUrl() { return `${window.location.href.split('?')[0].split('#')[0]}?kode=${encodeURIComponent(settings.code)}`; }
+        function logoutDosen() { switchView('home'); }
+
+        function switchDosenTab(tab) {
+            ['settings', 'questions', 'results'].forEach(t => {
+                document.getElementById(`dosen-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`dtab-${t}`);
+                btn.className = t === tab
+                    ? 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
+                    : 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+            });
+            if (tab === 'results') renderDosenResults();
+        }
+
+        function encodeExamPayload() {
+            const activeQs = questions.filter(q => q.active !== false);
+            const payload = {
+                s: {
+                    title: settings.title,
+                    code: settings.code,
+                    duration: settings.duration,
+                    penaltyMode: settings.penaltyMode,
+                    showScoreAtEnd: settings.showScoreAtEnd,
+                    openAt: settings.openAt,
+                    closeAt: settings.closeAt
+                },
+                q: activeQs
+            };
+            const jsonStr = JSON.stringify(payload);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeExamPayload(str) {
+            try {
+                let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const jsonStr = new TextDecoder().decode(bytes);
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function getStudentPortalUrl() {
+            const base = window.location.href.split('?')[0].split('#')[0];
+            const code = (settings.code || 'UJIAN2026').trim().toUpperCase();
+            return `${base}?kode=${encodeURIComponent(code)}&data=${encodeURIComponent(encodeExamPayload())}`;
+        }
         function renderExamQRCode() {
             const card = document.getElementById('dosen-qr-card');
             if (!card) return;
             const code = (settings.code || 'UJIAN2026').trim().toUpperCase();
-            const url = `${window.location.href.split('?')[0].split('#')[0]}?kode=${encodeURIComponent(code)}`;
+            const url = getStudentPortalUrl();
             const img = document.getElementById('dosen-qr-image');
             if (img) img.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(url)}`;
             const lbl = document.getElementById('dosen-qr-code-label');
@@ -1471,11 +1509,21 @@
             };
             results.push(record);
             saveToStorage(KEY_RESULTS, results);
-            fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(record) });
             return record;
         }
 
+        function finishExam(isCheating = false) {
+            runtime.isExamActive = false;
+            stopAlarmSound();
+            const rec = recordResult(isCheating);
+            showResultScreen(rec);
+        }
+
         function showResultScreen(record) {
+            runtime.isExamActive = false;
+            stopAlarmSound();
+            document.getElementById('modal-warning')?.classList.add('hidden');
+            document.getElementById('screen-cheating')?.classList.add('hidden');
             document.getElementById('res-name').textContent = record.name;
             document.getElementById('res-nim').textContent = record.nim;
             document.getElementById('res-answered').textContent = `${record.answeredCount} / ${record.totalQuestions} Soal`;
@@ -1512,23 +1560,35 @@
         }
         function closeWarningModal() { stopAlarmSound(); document.getElementById('modal-warning').classList.add('hidden'); }
         function proceedFromCheatScreen() { stopAlarmSound(); document.getElementById('screen-cheating').classList.add('hidden'); const rec = recordResult(true); showResultScreen(rec); }
-        function finishExam(isCheating = false) { runtime.isExamActive = false; const rec = recordResult(isCheating); showResultScreen(rec); }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden && runtime.isExamActive) triggerViolation('Terdeteksi berpindah tab atau keluar dari halaman ujian!');
+            const viewExam = document.getElementById('view-exam');
+            const isExamVisible = viewExam && !viewExam.classList.contains('hidden');
+            if (document.hidden && runtime.isExamActive && isExamVisible) {
+                triggerViolation('Terdeteksi berpindah tab atau keluar dari halaman ujian!');
+            }
         });
 
         updateHomeDosenStatus();
-        const paramKode = new URLSearchParams(window.location.search).get('kode');
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramKode = urlParams.get('kode');
+        const paramData = urlParams.get('data');
         if (paramKode) {
             runtime.isBarcodeMode = true;
             const cleanKode = paramKode.trim().toUpperCase();
-            const matchedExam = examsList.find(ex => ex.settings && ex.settings.code.toUpperCase() === cleanKode);
-            if (matchedExam) {
-                settings = JSON.parse(JSON.stringify(matchedExam.settings));
-                questions = JSON.parse(JSON.stringify(matchedExam.questions));
+            const decoded = paramData ? decodeExamPayload(paramData) : null;
+            if (decoded && decoded.s && Array.isArray(decoded.q)) {
+                settings = { ...settings, ...decoded.s };
+                questions = decoded.q;
             } else {
-                settings.code = cleanKode;
+                const matchedExam = examsList.find(ex => ex.settings && ex.settings.code.toUpperCase() === cleanKode);
+                if (matchedExam) {
+                    settings = JSON.parse(JSON.stringify(matchedExam.settings));
+                    questions = JSON.parse(JSON.stringify(matchedExam.questions));
+                } else {
+                    settings.code = cleanKode;
+                    questions = [];
+                }
             }
             const homeEl = document.getElementById('view-home');
             const dosenEl = document.getElementById('view-dosen');
