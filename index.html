@@ -906,13 +906,18 @@
         }
 
         function switchView(view) {
-            ['view-home', 'view-dosen', 'view-student-login', 'view-exam', 'view-result'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['view-home', 'view-dosen', 'view-student-login', 'view-exam', 'view-result'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
             const badge = document.getElementById('header-badge');
-            if (view === 'home') { document.getElementById('view-home').classList.remove('hidden'); badge.textContent = 'Portal Utama'; updateHomeDosenStatus(); }
-            else if (view === 'dosen') { loadDosenUI(); document.getElementById('view-dosen').classList.remove('hidden'); badge.textContent = 'Panel Dosen'; }
-            else if (view === 'student-login') { populateStudentIntro(); document.getElementById('view-student-login').classList.remove('hidden'); badge.textContent = 'Portal Mahasiswa'; }
-            else if (view === 'exam') { document.getElementById('view-exam').classList.remove('hidden'); badge.textContent = 'Ujian Berlangsung'; }
-            else if (view === 'result') { document.getElementById('view-result').classList.remove('hidden'); badge.textContent = 'Selesai'; }
+            const target = document.getElementById(`view-${view}`);
+            if (target) target.classList.remove('hidden');
+            if (view === 'home') { if (badge) badge.textContent = 'Portal Utama'; updateHomeDosenStatus(); }
+            else if (view === 'dosen') { loadDosenUI(); if (badge) badge.textContent = 'Panel Dosen'; }
+            else if (view === 'student-login') { populateStudentIntro(); if (badge) badge.textContent = runtime.isBarcodeMode ? 'Ujian Mahasiswa' : 'Portal Mahasiswa'; }
+            else if (view === 'exam') { if (badge) badge.textContent = 'Ujian Berlangsung'; }
+            else if (view === 'result') { if (badge) badge.textContent = 'Selesai'; }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1175,14 +1180,36 @@
         function getStudentPortalUrl() { return `${window.location.href.split('?')[0].split('#')[0]}?kode=${encodeURIComponent(settings.code)}`; }
         function renderExamQRCode() {
             const card = document.getElementById('dosen-qr-card');
-            if (!card || !loadFromStorage(KEY_SETTINGS_VERIFIED, false)) return;
-            const url = getStudentPortalUrl();
-            document.getElementById('dosen-qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(url)}`;
-            document.getElementById('dosen-qr-code-label').textContent = settings.code;
-            document.getElementById('dosen-qr-url-input').value = url;
+            if (!card) return;
+            const code = (settings.code || 'UJIAN2026').trim().toUpperCase();
+            const url = `${window.location.href.split('?')[0].split('#')[0]}?kode=${encodeURIComponent(code)}`;
+            const img = document.getElementById('dosen-qr-image');
+            if (img) img.src = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(url)}`;
+            const lbl = document.getElementById('dosen-qr-code-label');
+            if (lbl) lbl.textContent = code;
+            const inp = document.getElementById('dosen-qr-url-input');
+            if (inp) inp.value = url;
             card.classList.remove('hidden');
         }
-        function copyExamLink() { navigator.clipboard?.writeText(document.getElementById('dosen-qr-url-input').value); showToast('Link disalin!', 'success'); }
+        function copyExamLink() {
+            const inp = document.getElementById('dosen-qr-url-input');
+            if (!inp) return;
+            inp.select();
+            inp.setSelectionRange(0, 99999);
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(inp.value).then(() => showToast('Link disalin!', 'success')).catch(() => {
+                        document.execCommand('copy');
+                        showToast('Link disalin!', 'success');
+                    });
+                } else {
+                    document.execCommand('copy');
+                    showToast('Link disalin!', 'success');
+                }
+            } catch (e) {
+                showToast('Gagal menyalin link, silakan salin manual.', 'error');
+            }
+        }
         function downloadQRCode() { const a = document.createElement('a'); a.href = document.getElementById('dosen-qr-image').src; a.target = '_blank'; a.download = `Barcode_${settings.code}.png`; a.click(); }
         function openStudentPortalFromDosen() { switchView('student-login'); document.getElementById('stu-code-input').value = settings.code; }
 
@@ -1400,8 +1427,8 @@
 
         document.getElementById('form-student-login').addEventListener('submit', function(e) {
             e.preventDefault();
-            const code = document.getElementById('stu-code-input').value.trim().toUpperCase();
-            if (code !== settings.code.toUpperCase()) { showToast('Kode ujian tidak sesuai!', 'error'); return; }
+            const code = (document.getElementById('stu-code-input').value || settings.code || '').trim().toUpperCase();
+            if (!runtime.isBarcodeMode && code !== settings.code.toUpperCase()) { showToast('Kode ujian tidak sesuai!', 'error'); return; }
             const now = Date.now();
             if (settings.openAt && now < new Date(settings.openAt).getTime()) { showToast('Ujian belum dibuka!', 'error'); return; }
             if (settings.closeAt && now > new Date(settings.closeAt).getTime()) { showToast('Ujian sudah ditutup!', 'error'); return; }
@@ -1495,14 +1522,18 @@
         const paramKode = new URLSearchParams(window.location.search).get('kode');
         if (paramKode) {
             runtime.isBarcodeMode = true;
-            const cleanKode = paramKode.toUpperCase();
+            const cleanKode = paramKode.trim().toUpperCase();
             const matchedExam = examsList.find(ex => ex.settings && ex.settings.code.toUpperCase() === cleanKode);
             if (matchedExam) {
                 settings = JSON.parse(JSON.stringify(matchedExam.settings));
                 questions = JSON.parse(JSON.stringify(matchedExam.questions));
+            } else {
+                settings.code = cleanKode;
             }
-            document.getElementById('view-home').remove();
-            document.getElementById('view-dosen').remove();
+            const homeEl = document.getElementById('view-home');
+            const dosenEl = document.getElementById('view-dosen');
+            if (homeEl) homeEl.remove();
+            if (dosenEl) dosenEl.remove();
             switchView('student-login');
             document.getElementById('header-badge').textContent = 'Ujian Mahasiswa';
             document.getElementById('stu-code-input').value = cleanKode;
@@ -1510,7 +1541,10 @@
             document.getElementById('stu-code-verified-badge').classList.remove('hidden');
             document.getElementById('stu-code-verified-text').textContent = cleanKode;
             document.getElementById('btn-stu-back-home').classList.add('hidden');
-            setTimeout(() => document.getElementById('stu-name-input').focus(), 250);
+            setTimeout(() => {
+                const nameInp = document.getElementById('stu-name-input');
+                if (nameInp) nameInp.focus();
+            }, 250);
         }
     </script>
 </body>
