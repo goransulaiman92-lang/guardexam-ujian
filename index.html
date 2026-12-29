@@ -350,6 +350,54 @@
         const KEY_DOSEN_AUTH = 'guardexam_pro_dosen_auth_v1';
         const KEY_DOSEN_REGISTRY = 'guardexam_pro_dosen_registry_v1';
         const KEY_SETTINGS_VERIFIED = 'guardexam_pro_settings_verified_v1';
+        const KEY_EXAMS_LIST = 'guardexam_pro_exams_list_v1';
+        const KEY_ACTIVE_EXAM_ID = 'guardexam_pro_active_exam_id_v1';
+        const ADMIN_MASTER_PIN = 'admin2026';
+
+        const defaultSettings = {
+            title: 'Ujian Akhir Semester',
+            code: 'UJIAN2026',
+            duration: 30,
+            gdrive: 'https://drive.google.com/drive/folders/1U0M3Rw8BuvWAc0ephajdASrq1N137DTW',
+            penaltyMode: 3,
+            enablePerQuestionTimer: false,
+            showScoreAtEnd: true,
+            openAt: '',
+            closeAt: ''
+        };
+
+        let examsList = loadFromStorage(KEY_EXAMS_LIST, []);
+        let activeExamId = loadFromStorage(KEY_ACTIVE_EXAM_ID, null);
+        let settings = loadFromStorage(KEY_SETTINGS, defaultSettings);
+        let questions = loadFromStorage(KEY_QUESTIONS, []);
+        let results = loadFromStorage(KEY_RESULTS, []);
+
+        if (!Array.isArray(examsList) || examsList.length === 0) {
+            const initialId = 'EXAM-' + Date.now();
+            examsList = [{
+                id: initialId,
+                settings: JSON.parse(JSON.stringify(settings)),
+                questions: JSON.parse(JSON.stringify(questions)),
+                verified: !!loadFromStorage(KEY_SETTINGS_VERIFIED, false)
+            }];
+            activeExamId = initialId;
+            saveToStorage(KEY_EXAMS_LIST, examsList);
+            saveToStorage(KEY_ACTIVE_EXAM_ID, activeExamId);
+        } else if (!activeExamId || !examsList.some(ex => ex.id === activeExamId)) {
+            activeExamId = examsList[0].id;
+            saveToStorage(KEY_ACTIVE_EXAM_ID, activeExamId);
+        }
+
+        function syncCurrentExamToList() {
+            const idx = examsList.findIndex(ex => ex.id === activeExamId);
+            if (idx >= 0) {
+                examsList[idx].settings = JSON.parse(JSON.stringify(settings));
+                examsList[idx].questions = JSON.parse(JSON.stringify(questions));
+                examsList[idx].verified = !!loadFromStorage(KEY_SETTINGS_VERIFIED, false);
+                saveToStorage(KEY_EXAMS_LIST, examsList);
+            }
+        }
+
         function getExamTotalScore(qsList) {
             return (qsList || [])
                 .filter(q => q.active !== false)
@@ -743,18 +791,22 @@
 
         function loadDosenUI() {
             renderExamSelector();
-            document.getElementById('set-exam-title').value = settings.title || '';
-            document.getElementById('set-exam-code').value = settings.code || '';
-            document.getElementById('set-exam-duration').value = settings.duration || 15;
-            document.getElementById('set-gdrive-link').value = settings.gdrive || '';
-            document.getElementById('set-exam-open').value = settings.openAt || '';
-            document.getElementById('set-exam-close').value = settings.closeAt || '';
-            document.getElementById('set-per-q-timer').checked = !!settings.enablePerQuestionTimer;
-            document.getElementById('set-show-score').checked = settings.showScoreAtEnd !== false;
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+            const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+            setVal('set-exam-title', settings.title || '');
+            setVal('set-exam-code', settings.code || '');
+            setVal('set-exam-duration', settings.duration || 15);
+            setVal('set-gdrive-link', settings.gdrive || '');
+            setVal('set-exam-open', settings.openAt || '');
+            setVal('set-exam-close', settings.closeAt || '');
+            setChk('set-per-q-timer', !!settings.enablePerQuestionTimer);
+            setChk('set-show-score', settings.showScoreAtEnd !== false);
             const penRadio = document.querySelector(`input[name="set-penalty"][value="${settings.penaltyMode || 3}"]`);
             if (penRadio) penRadio.checked = true;
-            document.getElementById('dosen-q-count').textContent = questions.length;
-            document.getElementById('rekap-gdrive-label').textContent = settings.gdrive || '-';
+            setTxt('dosen-q-count', questions.length);
+            setTxt('rekap-gdrive-label', settings.gdrive || '-');
             renderDosenChecklist();
             renderExamQRCode();
             renderNewQuestionInputs();
@@ -884,9 +936,24 @@
         }
         function renderNewQuestionInputs() {
             const box = document.getElementById('new-q-dynamic-fields');
-            const type = document.getElementById('new-q-type').value;
+            const typeEl = document.getElementById('new-q-type');
+            if (!box || !typeEl) return;
+            const type = typeEl.value;
             if (type === 'mcq') {
-                box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${[0,1,2,3].map(i => `<input type="text" id="mcq-opt-${i}" placeholder="Opsi ${String.fromCharCode(65+i)}" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">`).join('')}</div><select id="mcq-correct" class="mt-2 px-3 py-1.5 rounded-lg border text-xs font-bold"><option value="0">Kunci: A</option><option value="1">Kunci: B</option><option value="2">Kunci: C</option><option value="3">Kunci: D</option></select>`;
+                box.innerHTML = `<div class="space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="mcq-opt-0" required placeholder="Pilihan A" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+                        <input type="text" id="mcq-opt-1" required placeholder="Pilihan B" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+                        <input type="text" id="mcq-opt-2" required placeholder="Pilihan C" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+                        <input type="text" id="mcq-opt-3" required placeholder="Pilihan D" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">
+                    </div>
+                    <select id="mcq-correct" class="px-4 py-2 rounded-xl border text-sm font-bold bg-white">
+                        <option value="0">Kunci Jawaban: A</option>
+                        <option value="1">Kunci Jawaban: B</option>
+                        <option value="2">Kunci Jawaban: C</option>
+                        <option value="3">Kunci Jawaban: D</option>
+                    </select>
+                </div>`;
             } else if (type === 'tf') {
                 box.innerHTML = `<select id="tf-correct" class="px-4 py-2 rounded-xl border text-sm font-bold"><option value="true">Benar</option><option value="false">Salah</option></select>`;
             } else if (type === 'short') {
@@ -950,7 +1017,9 @@
         function getTypeBadge(type) { return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${TYPE_LABELS[type] || type.toUpperCase()}</span>`; }
         function renderDosenQuestions() {
             const list = document.getElementById('dosen-questions-list');
-            const selectedType = document.getElementById('new-q-type').value;
+            if (!list) return;
+            const typeEl = document.getElementById('new-q-type');
+            const selectedType = typeEl ? typeEl.value : 'mcq';
             const filtered = questions
                 .map((q, globalIdx) => ({ q, globalIdx }))
                 .filter(x => x.q.type === selectedType);
@@ -997,28 +1066,15 @@
         }
         function renderDosenResults() {
             results = loadFromStorage(KEY_RESULTS, []);
-            document.getElementById('dosen-r-count').textContent = results.length;
-            document.getElementById('stat-total').textContent = results.length;
-            document.getElementById('stat-active').textContent = results.filter(r => r.status === 'active').length;
-            document.getElementById('stat-done').textContent = results.filter(r => !r.isCheating && r.status !== 'active').length;
-            document.getElementById('stat-cheat').textContent = results.filter(r => r.isCheating).length;
-            document.getElementById('dosen-results-tbody').innerHTML = results.map(r => `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold">${r.name} (${r.nim})</td><td class="px-4 py-3">${r.isCheating ? 'Curang' : r.status}</td><td class="px-4 py-3">${r.answeredCount}/${r.totalQuestions}</td><td class="px-4 py-3">${r.score}</td><td class="px-4 py-3">${r.violations}x</td><td class="px-4 py-3">${r.timestamp}</td><td class="px-4 py-3">✓</td></tr>`).join('');
-        }
-        function exportAllResultsCSV() { showToast('Gunakan Google Sheets untuk rekap otomatis.', 'info'); }
-
-        function populateStudentIntro() {
-            const activeQs = questions.filter(q => q.active !== false);
-            document.getElementById('stu-exam-title').textContent = settings.title;
-            const ruleEl = document.getElementById('stu-locked-rule');
-            if (ruleEl) ruleEl.textContent = '';
-            document.getElementById('stu-duration-info').textContent = `${settings.duration} Menit`;
-            document.getElementById('stu-qcount-info').textContent = `${activeQs.length} Soal`;
-            const sch = document.getElementById('stu-schedule-info');
-            if (settings.openAt || settings.closeAt) {
-                sch.classList.remove('hidden');
-                sch.textContent = `Jadwal: ${settings.openAt ? 'Buka ' + settings.openAt.replace('T', ' ') : ''} ${settings.closeAt ? '• Tutup ' + settings.closeAt.replace('T', ' ') : ''}`;
-            } else {
-                sch.classList.add('hidden');
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('dosen-r-count', results.length);
+            setTxt('stat-total', results.length);
+            setTxt('stat-active', results.filter(r => r.status === 'active').length);
+            setTxt('stat-done', results.filter(r => !r.isCheating && r.status !== 'active').length);
+            setTxt('stat-cheat', results.filter(r => r.isCheating).length);
+            const tbody = document.getElementById('dosen-results-tbody');
+            if (tbody) {
+                tbody.innerHTML = results.map(r => `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold">${r.name} (${r.nim})</td><td class="px-4 py-3">${r.isCheating ? 'Curang' : r.status}</td><td class="px-4 py-3">${r.answeredCount}/${r.totalQuestions}</td><td class="px-4 py-3">${r.score}</td><td class="px-4 py-3">${r.violations}x</td><td class="px-4 py-3">${r.timestamp}</td><td class="px-4 py-3">✓</td></tr>`).join('');
             }
         }
 
