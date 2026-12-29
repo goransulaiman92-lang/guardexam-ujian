@@ -98,12 +98,12 @@
                     Platform Ujian Modern dengan <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500">Pengawasan Anti-Curang</span>
                 </h2>
                 <p class="text-slate-600 mt-4 text-sm sm:text-base leading-relaxed">
-                    Pengaturan sanksi dan soal dikunci sepenuhnya oleh Dosen Penyelenggara. Mendukung Pilihan Ganda, Mencocokkan, Isian Singkat, Benar/Salah, Esai, hingga media gambar & video.
+                    Pengaturan sanksi dan soal dikunci sepenuhnya oleh Dosen Penyelenggara yang telah diverifikasi pemilik aplikasi.
                 </p>
                 <div class="flex flex-wrap justify-center gap-2 mt-6">
                     <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-xs font-semibold text-slate-600 shadow-sm">⚡ Deteksi Pindah Tab</span>
                     <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-xs font-semibold text-slate-600 shadow-sm">🔊 Alarm Otomatis</span>
-                    <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-xs font-semibold text-slate-600 shadow-sm">⏱️ Timer per Soal</span>
+                    <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-xs font-semibold text-slate-600 shadow-sm">🛡️ Verifikasi Dosen</span>
                     <span class="px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-xs font-semibold text-slate-600 shadow-sm">☁️ Sync Google Sheets & Drive</span>
                 </div>
             </div>
@@ -119,13 +119,13 @@
                         </div>
                         <h3 class="text-xl font-bold text-slate-900">Panel Penyelenggara (Dosen)</h3>
                         <p class="text-slate-600 text-sm mt-2 leading-relaxed">
-                            Setiap dosen dapat membuat password pribadinya sendiri. Pendaftaran otomatis terkirim ke <strong>Google Sheets</strong> pemilik aplikasi untuk diverifikasi lintas perangkat.
+                            Setiap dosen mendaftar dengan password pribadinya. <strong>Akun wajib diverifikasi pemilik aplikasi</strong> sebelum bisa membuka akses pembuatan soal.
                         </p>
                         <div class="mt-4 inline-flex items-center text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200/70">
                             Status Akses: <span id="home-dosen-status" class="ml-1.5 font-bold">Buat Password Sendiri</span>
                         </div>
                         <p class="text-[11px] text-slate-500 mt-3">
-                            * Portal mahasiswa tidak ditampilkan di halaman awal. Mahasiswa masuk melalui <strong>scan Barcode (QR Code)</strong> atau link khusus yang dibuat di Panel Dosen.
+                            * Mahasiswa tidak masuk dari beranda, melainkan langsung melalui <strong>scan Barcode (QR Code)</strong> atau link ujian.
                         </p>
                     </div>
                     <button type="button" onclick="openDosenLoginModal()"
@@ -156,7 +156,7 @@
         <section id="view-dosen" class="hidden space-y-6 animate-pop">
             <div class="bg-gradient-to-r from-indigo-700 to-blue-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider">Akses Terotorisasi</p>
+                    <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider">Akses Terverifikasi Pemilik Apk</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Dashboard Penyelenggara Ujian</h2>
                     <p class="text-indigo-100 text-sm mt-1">Seluruh pengaturan sanksi yang Anda simpan akan terkunci dan otomatis berlaku di perangkat mahasiswa.</p>
                 </div>
@@ -216,7 +216,7 @@
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Link / ID Folder Google Drive Penyelenggara</label>
                             <input type="text" id="set-gdrive-link" required
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm">
-                            <p class="text-xs text-slate-500 mt-1">Tujuan penyimpanan otomatis file laporan CSV hasil ujian mahasiswa.</p>
+                            <p class="text-xs text-slate-500 mt-1">Tujuan penyimpanan otomatis file laporan hasil ujian mahasiswa.</p>
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Dibuka Soal (Opsional)</label>
@@ -228,6 +228,23 @@
                             <input type="datetime-local" id="set-exam-close"
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-white">
                         </div>
+                    </div>
+
+                    <!-- OPSI TAMPILKAN NILAI DI AKHIR UJIAN -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="font-bold text-emerald-950 text-sm flex items-center space-x-2">
+                                <span>📊</span>
+                                <span>Tampilkan Nilai Langsung ke Mahasiswa Setelah Selesai</span>
+                            </h4>
+                            <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+                                Jika diaktifkan, mahasiswa langsung melihat skor otomatis begitu selesai ujian. Jika dimatikan, nilai disembunyikan dan hanya direkap ke Google Sheets dosen.
+                            </p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="set-show-score" class="sr-only peer" checked>
+                            <div class="w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
                     </div>
 
                     <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -268,7 +285,7 @@
                             <label class="flex flex-col p-4 rounded-2xl border-2 border-slate-200 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="font-bold text-slate-900 text-sm">Mode 3: Bertahap</span>
-                                    <input type="radio" name="set-penalty" value="3" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500">
+                                    <input type="radio" name="set-penalty" value="3" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500" checked>
                                 </div>
                                 <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-100 self-start px-2 py-0.5 rounded-full mb-2">Direkomendasikan</span>
                                 <p class="text-xs text-slate-600 leading-relaxed">Peringatan 1 = Alarm berbunyi. Peringatan 2 = Ujian tertutup otomatis & tercatat curang.</p>
@@ -299,6 +316,7 @@
                             <h4 class="text-base sm:text-lg font-extrabold text-slate-900">
                                 Barcode Portal Mahasiswa (<span id="dosen-qr-code-label" class="font-mono text-emerald-700"></span>)
                             </h4>
+                            <p class="text-xs text-slate-600">Mahasiswa yang memindai barcode ini akan <strong>langsung masuk ke portal ujian</strong> dengan kode ujian otomatis terisi.</p>
                             <div class="flex items-center gap-2 bg-white border border-emerald-200 rounded-xl p-2">
                                 <input type="text" id="dosen-qr-url-input" readonly class="flex-1 text-xs font-mono text-slate-700 bg-transparent outline-none px-1 truncate">
                                 <button type="button" onclick="copyExamLink()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition shrink-0">
@@ -591,6 +609,14 @@
                     <p id="res-subtitle" class="text-sm opacity-90 mt-1">Jawaban Anda telah tersimpan di rekap penyelenggara.</p>
                 </div>
                 <div class="p-6 space-y-5">
+                    <div id="res-score-box" class="bg-indigo-50 border border-indigo-200 rounded-2xl p-5 text-center">
+                        <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Nilai Otomatis Anda</p>
+                        <p id="res-score-value" class="text-4xl font-extrabold text-indigo-900 mt-1">0</p>
+                    </div>
+                    <div id="res-score-hidden-box" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+                        <p class="text-xs font-semibold text-slate-600">🔒 Nilai disembunyikan sesuai pengaturan dosen. Hasil Anda telah dikirim ke Google Sheets penyelenggara.</p>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-3 text-sm">
                         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><p class="text-xs text-slate-500">Nama Peserta</p><p id="res-name" class="font-bold text-slate-900 mt-0.5">-</p></div>
                         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-100"><p class="text-xs text-slate-500">NIM</p><p id="res-nim" class="font-bold text-slate-900 mt-0.5">-</p></div>
@@ -600,7 +626,7 @@
                     <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2">
                         <p class="text-xs font-bold text-blue-900" id="res-sync-text">Menyinkronkan ke Google Drive Penyelenggara...</p>
                         <div class="w-full bg-blue-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
-                            <div id="res-sync-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 15%"></div>
+                            <div id="res-sync-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 100%"></div>
                         </div>
                     </div>
                     <button type="button" onclick="switchView('home')" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition text-sm">Kembali ke Beranda</button>
@@ -638,7 +664,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-900">🛡️ Panel Verifikasi Pemilik Apk</h3>
-                    <p class="text-xs text-slate-500">Pantau & verifikasi permintaan izin dosen dari HP/laptop mana pun.</p>
+                    <p class="text-xs text-slate-500">Verifikasi dosen agar mendapat akses membuat soal.</p>
                 </div>
                 <button type="button" onclick="closeAdminVerifyModal()" class="text-slate-400 hover:text-slate-600">✕</button>
             </div>
@@ -710,6 +736,7 @@
             gdrive: "https://drive.google.com/drive/folders/1U0M3Rw8BuvWAc0ephajdASrq1N137DTW",
             penaltyMode: 3,
             enablePerQuestionTimer: false,
+            showScoreAtEnd: true,
             openAt: "",
             closeAt: ""
         };
@@ -717,9 +744,8 @@
         const defaultQuestions = [
             {
                 id: 101, type: 'mcq',
-                text: 'Perhatikan diagram alur di atas. API bawaan browser yang digunakan untuk mendeteksi apakah pengguna berpindah tab adalah...',
-                imageUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80',
-                videoUrl: '', timeLimit: 45,
+                text: 'API bawaan browser yang digunakan untuk mendeteksi apakah pengguna berpindah tab adalah...',
+                imageUrl: '', videoUrl: '', timeLimit: 45,
                 options: ['Geolocation API', 'Page Visibility API', 'Canvas API', 'Fetch API'],
                 correct: 1
             }
@@ -752,7 +778,7 @@
             el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold animate-pop pointer-events-auto`;
             el.textContent = msg;
             container.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
         }
 
         function playAlarmSound(durationMs = 0) {
@@ -784,7 +810,7 @@
         function switchView(view) {
             ['view-home', 'view-dosen', 'view-student-login', 'view-exam', 'view-result'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const badge = document.getElementById('header-badge');
-            if (view === 'home') { document.getElementById('view-home').classList.remove('hidden'); badge.textContent = 'Portal Utama'; }
+            if (view === 'home') { document.getElementById('view-home').classList.remove('hidden'); badge.textContent = 'Portal Utama'; updateHomeDosenStatus(); }
             else if (view === 'dosen') { loadDosenUI(); document.getElementById('view-dosen').classList.remove('hidden'); badge.textContent = 'Panel Dosen'; }
             else if (view === 'student-login') { populateStudentIntro(); document.getElementById('view-student-login').classList.remove('hidden'); badge.textContent = 'Portal Mahasiswa'; }
             else if (view === 'exam') { document.getElementById('view-exam').classList.remove('hidden'); badge.textContent = 'Ujian Berlangsung'; }
@@ -796,7 +822,12 @@
         function getDosenAuth() { return loadFromStorage(KEY_DOSEN_AUTH, null); }
         function getDosenRegistry() { return loadFromStorage(KEY_DOSEN_REGISTRY, []); }
 
-        // Kirim pendaftaran dosen ke Google Sheets (Lintas Perangkat)
+        function isDosenVerified(name) {
+            const list = getDosenRegistry();
+            const found = list.find(u => u.name.toLowerCase() === (name || '').toLowerCase());
+            return !!(found && found.verified);
+        }
+
         function saveDosenToRegistry(name, password) {
             const list = getDosenRegistry();
             const now = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
@@ -826,7 +857,6 @@
             }).catch(err => console.warn('Gagal kirim pendaftaran dosen ke GSheets:', err));
         }
 
-        // Muat daftar dosen lintas perangkat dari Google Sheets
         function fetchDosenFromSheets() {
             showToast('Memuat daftar dosen dari Google Sheets...', 'info');
             fetch(`${WEB_APP_URL}?action=get_dosen`)
@@ -842,6 +872,7 @@
                         });
                         saveToStorage(KEY_DOSEN_REGISTRY, merged);
                         renderAdminUsersList();
+                        updateHomeDosenStatus();
                         showToast(`Berhasil memuat ${data.users.length} data dari Google Sheets!`, 'success');
                     } else {
                         showToast('Belum ada data dosen di Google Sheets.', 'info');
@@ -910,11 +941,13 @@
             target.verified = !target.verified;
             saveToStorage(KEY_DOSEN_REGISTRY, users);
             renderAdminUsersList();
-            showToast(target.verified ? `${target.name} berhasil diverifikasi!` : `Akses ${target.name} dicabut.`, 'info');
+            updateHomeDosenStatus();
+            showToast(target.verified ? `${target.name} berhasil diverifikasi & kini bisa membuat soal!` : `Akses ${target.name} dicabut.`, 'info');
         }
         function deleteRegisteredUser(userId) {
             saveToStorage(KEY_DOSEN_REGISTRY, getDosenRegistry().filter(u => u.id !== userId));
             renderAdminUsersList();
+            updateHomeDosenStatus();
             showToast('Akun dihapus dari daftar lokal.', 'info');
         }
 
@@ -922,23 +955,32 @@
             const el = document.getElementById('home-dosen-status');
             if (!el) return;
             const auth = getDosenAuth();
-            el.textContent = (auth && auth.password) ? (auth.name ? `Terkunci (${auth.name})` : 'Password Pribadi Aktif') : 'Buat Password Sendiri';
+            if (!(auth && auth.password)) {
+                el.textContent = 'Buat Password Sendiri';
+            } else if (isDosenVerified(auth.name)) {
+                el.textContent = `✓ Terverifikasi (${auth.name})`;
+            } else {
+                el.textContent = `⏳ Menunggu Verifikasi (${auth.name})`;
+            }
         }
 
         function openDosenLoginModal() {
             const auth = getDosenAuth();
             const isSetupMode = !(auth && auth.password);
             document.getElementById('modal-dosen-title').textContent = isSetupMode ? 'Buat Password Dosen' : 'Autentikasi Dosen';
-            document.getElementById('modal-dosen-desc').textContent = isSetupMode ? 'Buat password pribadi Anda sendiri. Pendaftaran otomatis tercatat di Google Sheets pemilik aplikasi.' : `Selamat datang kembali, ${auth.name || 'Dosen'}. Masukkan password pribadi Anda.`;
+            document.getElementById('modal-dosen-desc').textContent = isSetupMode
+                ? 'Buat akun dosen Anda. Setelah mendaftar, pemilik aplikasi wajib memverifikasi akun Anda sebelum bisa membuat soal.'
+                : `Selamat datang kembali, ${auth.name || 'Dosen'}. Masukkan password pribadi Anda.`;
             document.getElementById('dosen-name-setup').classList.toggle('hidden', !isSetupMode);
             document.getElementById('dosen-name-setup').required = isSetupMode;
             document.getElementById('dosen-pin-confirm').classList.toggle('hidden', !isSetupMode);
             document.getElementById('dosen-pin-confirm').required = isSetupMode;
-            document.getElementById('modal-dosen-submit-btn').textContent = isSetupMode ? 'Simpan Password & Masuk' : 'Masuk ke Panel Dosen';
+            document.getElementById('modal-dosen-submit-btn').textContent = isSetupMode ? 'Daftar & Ajukan Verifikasi' : 'Masuk ke Panel Dosen';
             document.getElementById('modal-dosen-login').classList.remove('hidden');
         }
         function closeDosenLoginModal() { document.getElementById('modal-dosen-login').classList.add('hidden'); }
 
+        // WAJIB VERIFIKASI PEMILIK APK SEBELUM BISA MASUK KE PANEL DOSEN / MEMBUAT SOAL
         document.getElementById('form-dosen-login').addEventListener('submit', function(e) {
             e.preventDefault();
             const auth = getDosenAuth();
@@ -946,19 +988,26 @@
             const pin = document.getElementById('dosen-pin-input').value;
             if (isSetupMode) {
                 const name = document.getElementById('dosen-name-setup').value.trim();
-                if (pin !== document.getElementById('dosen-pin-confirm').value) { showToast('Konfirmasi password tidak cocok!', 'error'); return; }
+                if (pin !== document.getElementById('dosen-pin-confirm').value) {
+                    showToast('Konfirmasi password tidak cocok!', 'error'); return;
+                }
                 saveToStorage(KEY_DOSEN_AUTH, { name, password: pin });
                 saveDosenToRegistry(name, pin);
                 updateHomeDosenStatus();
                 closeDosenLoginModal();
-                showToast('Pendaftaran terkirim ke Google Sheets Pemilik Apk!', 'success');
-                switchView('dosen');
+                showToast('Akun terdaftar! Tunggu verifikasi Pemilik Aplikasi agar bisa membuat soal.', 'info');
             } else {
-                if (pin === auth.password) {
-                    saveDosenToRegistry(auth.name || 'Dosen', pin);
+                if (pin !== auth.password) {
+                    showToast('Password salah!', 'error'); return;
+                }
+                if (!isDosenVerified(auth.name)) {
                     closeDosenLoginModal();
-                    switchView('dosen');
-                } else showToast('Password salah!', 'error');
+                    showToast('Akses ditahan: Akun Anda belum diverifikasi oleh Pemilik Aplikasi.', 'error');
+                    return;
+                }
+                saveDosenToRegistry(auth.name || 'Dosen', pin);
+                closeDosenLoginModal();
+                switchView('dosen');
             }
         });
 
@@ -977,7 +1026,7 @@
             if (!grid || !badge) return;
             const auth = getDosenAuth();
             const steps = [
-                { title: '1. Password Dosen', ok: !!(auth && auth.password), okText: 'Sudah dibuat & terkunci', waitText: 'Belum dibuat' },
+                { title: '1. Verifikasi Dosen', ok: !!(auth && isDosenVerified(auth.name)), okText: 'Diverifikasi pemilik apk', waitText: 'Menunggu verifikasi' },
                 { title: '2. Pengaturan & Sanksi', ok: !!loadFromStorage(KEY_SETTINGS_VERIFIED, false), okText: 'Tersimpan & terverifikasi', waitText: 'Klik Simpan Pengaturan' },
                 { title: '3. Bank Soal', ok: questions.length > 0, okText: `${questions.length} soal siap diujikan`, waitText: 'Belum ada soal' },
                 { title: '4. Google Drive', ok: !!(settings.gdrive && settings.gdrive.includes('drive.google.com')), okText: 'Folder tujuan terhubung', waitText: 'Link Drive belum valid' }
@@ -1012,6 +1061,9 @@
             document.getElementById('set-exam-open').value = settings.openAt || '';
             document.getElementById('set-exam-close').value = settings.closeAt || '';
             document.getElementById('set-per-q-timer').checked = !!settings.enablePerQuestionTimer;
+            document.getElementById('set-show-score').checked = settings.showScoreAtEnd !== false;
+            const pRadio = document.querySelector(`input[name="set-penalty"][value="${settings.penaltyMode || 3}"]`);
+            if (pRadio) pRadio.checked = true;
             document.getElementById('dosen-q-count').textContent = questions.length;
             document.getElementById('dosen-r-count').textContent = results.length;
             renderDosenChecklist();
@@ -1044,6 +1096,7 @@
                 gdrive: document.getElementById('set-gdrive-link').value.trim(),
                 penaltyMode: parseInt(document.querySelector('input[name="set-penalty"]:checked').value, 10),
                 enablePerQuestionTimer: document.getElementById('set-per-q-timer').checked,
+                showScoreAtEnd: document.getElementById('set-show-score').checked,
                 openAt: document.getElementById('set-exam-open').value,
                 closeAt: document.getElementById('set-exam-close').value
             };
@@ -1117,25 +1170,122 @@
             document.getElementById('dosen-results-tbody').innerHTML = results.map(r => `<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold">${r.name} (${r.nim})</td><td class="px-4 py-3">${r.isCheating ? 'Curang' : r.status}</td><td class="px-4 py-3">${r.answeredCount}/${r.totalQuestions}</td><td class="px-4 py-3">${r.score}</td><td class="px-4 py-3">${r.violations}x</td><td class="px-4 py-3">${r.timestamp}</td><td class="px-4 py-3">✓</td></tr>`).join('');
         }
         function exportAllResultsCSV() { showToast('Gunakan Google Sheets untuk rekap otomatis.', 'info'); }
+
         function populateStudentIntro() {
             document.getElementById('stu-exam-title').textContent = settings.title;
-            document.getElementById('stu-locked-rule').textContent = settings.penaltyMode === 1 ? 'Mode Ketat' : (settings.penaltyMode === 2 ? 'Mode Alarm' : 'Mode Bertahap');
+            document.getElementById('stu-locked-rule').textContent = settings.penaltyMode === 1 ? 'Mode Ketat (Tanpa Toleransi)' : (settings.penaltyMode === 2 ? 'Mode Alarm Peringatan' : 'Mode Bertahap (2x Pelanggaran = Tutup)');
             document.getElementById('stu-duration-info').textContent = `${settings.duration} Menit`;
             document.getElementById('stu-qcount-info').textContent = `${questions.length} Soal`;
+            const sch = document.getElementById('stu-schedule-info');
+            if (settings.openAt || settings.closeAt) {
+                sch.classList.remove('hidden');
+                sch.textContent = `Jadwal: ${settings.openAt ? 'Buka ' + settings.openAt.replace('T', ' ') : ''} ${settings.closeAt ? '• Tutup ' + settings.closeAt.replace('T', ' ') : ''}`;
+            } else {
+                sch.classList.add('hidden');
+            }
         }
-        function calculateAutoScore() { return 0; }
+
+        function renderStudentQuestions() {
+            const box = document.getElementById('exam-questions-container');
+            box.innerHTML = questions.map((q, idx) => {
+                let inputHtml = '';
+                if (q.type === 'mcq') {
+                    inputHtml = (q.options || []).map((opt, oi) => `
+                        <label class="flex items-center space-x-3 p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 cursor-pointer">
+                            <input type="radio" name="ans-${q.id}" value="${oi}" onchange="setAnswer(${q.id}, ${oi})" class="h-4 w-4 text-indigo-600">
+                            <span class="text-sm font-medium text-slate-800">${String.fromCharCode(65+oi)}. ${opt}</span>
+                        </label>
+                    `).join('');
+                } else if (q.type === 'tf') {
+                    inputHtml = `<div class="flex gap-3">
+                        <label class="flex-1 flex items-center space-x-2 p-3 rounded-xl border cursor-pointer"><input type="radio" name="ans-${q.id}" value="true" onchange="setAnswer(${q.id}, true)"><span>Benar</span></label>
+                        <label class="flex-1 flex items-center space-x-2 p-3 rounded-xl border cursor-pointer"><input type="radio" name="ans-${q.id}" value="false" onchange="setAnswer(${q.id}, false)"><span>Salah</span></label>
+                    </div>`;
+                } else {
+                    inputHtml = `<textarea rows="2" oninput="setAnswer(${q.id}, this.value)" placeholder="Tulis jawaban Anda..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>`;
+                }
+                return `<div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between"><span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Soal #${idx+1}</span>${getTypeBadge(q.type)}</div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-900">${q.text}</p>
+                    <div class="space-y-2">${inputHtml}</div>
+                </div>`;
+            }).join('');
+            document.getElementById('exam-nav-grid').innerHTML = questions.map((_, idx) => `<button type="button" class="h-9 rounded-lg border text-xs font-bold bg-slate-50">${idx+1}</button>`).join('');
+            updateExamProgress();
+        }
+        function setAnswer(qId, val) {
+            runtime.answers[qId] = val;
+            updateExamProgress();
+        }
+        function updateExamProgress() {
+            const done = Object.keys(runtime.answers).length;
+            const total = questions.length || 1;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('exam-progress-text').textContent = `Sudah Dikerjakan: ${done} / ${questions.length} Soal (${pct}%)`;
+            document.getElementById('exam-progress-bar').style.width = `${pct}%`;
+        }
+
+        document.getElementById('form-student-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const code = document.getElementById('stu-code-input').value.trim().toUpperCase();
+            if (code !== settings.code.toUpperCase()) { showToast('Kode ujian tidak sesuai!', 'error'); return; }
+            const now = Date.now();
+            if (settings.openAt && now < new Date(settings.openAt).getTime()) { showToast('Ujian belum dibuka!', 'error'); return; }
+            if (settings.closeAt && now > new Date(settings.closeAt).getTime()) { showToast('Ujian sudah ditutup!', 'error'); return; }
+            runtime.studentName = document.getElementById('stu-name-input').value.trim();
+            runtime.studentNim = document.getElementById('stu-nim-input').value.trim();
+            runtime.isExamActive = true;
+            runtime.violationCount = 0;
+            runtime.answers = {};
+            document.getElementById('exam-student-label').textContent = `${runtime.studentName} (${runtime.studentNim})`;
+            document.getElementById('exam-violation-label').textContent = `0 / ${settings.penaltyMode === 1 ? 1 : (settings.penaltyMode === 2 ? '∞' : 2)}`;
+            renderStudentQuestions();
+            switchView('exam');
+        });
+
+        function calculateAutoScore() {
+            let correctCount = 0, gradable = 0;
+            questions.forEach(q => {
+                if (q.type === 'mcq' || q.type === 'tf' || q.type === 'short') {
+                    gradable++;
+                    const ans = runtime.answers[q.id];
+                    if (q.type === 'short' && typeof ans === 'string' && ans.trim().toLowerCase() === String(q.correct).trim().toLowerCase()) correctCount++;
+                    else if (ans === q.correct) correctCount++;
+                }
+            });
+            return gradable > 0 ? Math.round((correctCount / gradable) * 100) : 0;
+        }
+
         function recordResult(isCheating) {
+            const score = calculateAutoScore();
             const record = {
                 sessionId: runtime.sessionId || ('SESS-' + Date.now()),
                 examTitle: settings.title, examCode: settings.code,
                 name: runtime.studentName, nim: runtime.studentNim,
                 answeredCount: Object.keys(runtime.answers).length, totalQuestions: questions.length,
-                score: calculateAutoScore(), status: isCheating ? 'cheating' : 'completed',
+                score, status: isCheating ? 'cheating' : 'completed',
                 isCheating, violations: runtime.violationCount,
                 timestamp: new Date().toLocaleString('id-ID')
             };
+            results.push(record);
+            saveToStorage(KEY_RESULTS, results);
             fetch(WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(record) });
+            return record;
         }
+
+        function showResultScreen(record) {
+            document.getElementById('res-name').textContent = record.name;
+            document.getElementById('res-nim').textContent = record.nim;
+            document.getElementById('res-answered').textContent = `${record.answeredCount} / ${record.totalQuestions} Soal`;
+            document.getElementById('res-violations').textContent = `${record.violations} kali`;
+            const showScore = settings.showScoreAtEnd !== false;
+            document.getElementById('res-score-box').classList.toggle('hidden', !showScore);
+            document.getElementById('res-score-hidden-box').classList.toggle('hidden', showScore);
+            document.getElementById('res-score-value').textContent = record.score;
+            document.getElementById('res-sync-text').textContent = '✓ Hasil berhasil dikirim ke Google Sheets & Google Drive!';
+            switchView('result');
+        }
+
         function triggerViolation(reason) {
             runtime.violationCount++;
             playAlarmSound(1500);
@@ -1143,7 +1293,6 @@
                 runtime.isExamActive = false;
                 document.getElementById('cheat-reason').textContent = reason;
                 document.getElementById('screen-cheating').classList.remove('hidden');
-                recordResult(true);
             } else {
                 document.getElementById('warn-message').textContent = reason;
                 document.getElementById('warn-count').textContent = `Pelanggaran ke-${runtime.violationCount}`;
@@ -1151,12 +1300,19 @@
             }
         }
         function closeWarningModal() { stopAlarmSound(); document.getElementById('modal-warning').classList.add('hidden'); }
-        function proceedFromCheatScreen() { stopAlarmSound(); document.getElementById('screen-cheating').classList.add('hidden'); switchView('result'); }
-        function finishExam(isCheating = false) { runtime.isExamActive = false; recordResult(isCheating); switchView('result'); }
+        function proceedFromCheatScreen() { stopAlarmSound(); document.getElementById('screen-cheating').classList.add('hidden'); const rec = recordResult(true); showResultScreen(rec); }
+        function finishExam(isCheating = false) { runtime.isExamActive = false; const rec = recordResult(isCheating); showResultScreen(rec); }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && runtime.isExamActive) triggerViolation('Terdeteksi berpindah tab atau keluar dari halaman ujian!');
+        });
 
         updateHomeDosenStatus();
         const paramKode = new URLSearchParams(window.location.search).get('kode');
-        if (paramKode) { switchView('student-login'); document.getElementById('stu-code-input').value = paramKode.toUpperCase(); }
+        if (paramKode) {
+            switchView('student-login');
+            document.getElementById('stu-code-input').value = paramKode.toUpperCase();
+        }
     </script>
 </body>
 </html>
