@@ -531,9 +531,9 @@
                 <div class="p-6 sm:p-8 space-y-6">
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start space-x-3">
                         <div class="text-sm text-amber-950">
-                            <p class="font-bold">Aturan Penyelenggara (Terkunci):</p>
-                            <p id="stu-locked-rule" class="text-xs sm:text-sm text-amber-800 mt-0.5 font-medium"></p>
-                            <p class="text-xs text-amber-700 mt-1.5">Durasi: <strong id="stu-duration-info">15 Menit</strong> • Jumlah Soal: <strong id="stu-qcount-info">5 Soal</strong></p>
+                            <p class="font-bold">Informasi Ujian:</p>
+                            <p id="stu-locked-rule" class="hidden"></p>
+                            <p class="text-xs text-amber-800 mt-1">Durasi: <strong id="stu-duration-info">15 Menit</strong> • Jumlah Soal: <strong id="stu-qcount-info">5 Soal</strong></p>
                             <p id="stu-schedule-info" class="hidden text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 mt-2"></p>
                         </div>
                     </div>
@@ -1213,6 +1213,7 @@
                     : 'q-type-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
             });
             renderNewQuestionInputs();
+            renderDosenQuestions();
         }
         function renderNewQuestionInputs() {
             const box = document.getElementById('new-q-dynamic-fields');
@@ -1271,45 +1272,42 @@
         function getTypeBadge(type) { return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${TYPE_LABELS[type] || type.toUpperCase()}</span>`; }
         function renderDosenQuestions() {
             const list = document.getElementById('dosen-questions-list');
-            if (questions.length === 0) {
-                list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Belum ada soal pada paket ujian ini.</div>`;
+            const selectedType = document.getElementById('new-q-type').value;
+            const filtered = questions
+                .map((q, globalIdx) => ({ q, globalIdx }))
+                .filter(x => x.q.type === selectedType);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Belum ada soal untuk tipe <strong>${TYPE_LABELS[selectedType] || selectedType}</strong> pada paket ujian ini.</div>`;
                 return;
             }
-            const typeOrder = ['mcq', 'tf', 'short', 'matching', 'essay'];
-            const groupedHtml = typeOrder.map(t => {
-                const items = questions.map((q, globalIdx) => ({ q, globalIdx })).filter(x => x.q.type === t);
-                if (items.length === 0) return '';
-                const rows = items.map(({ q, globalIdx }) => {
-                    const isActive = q.active !== false;
-                    return `<div class="p-3.5 rounded-2xl border ${isActive ? 'border-emerald-200 bg-white' : 'border-slate-200 bg-slate-50/70 opacity-65'} flex items-start justify-between gap-3">
-                        <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
-                            <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleQuestionActive(${q.id})" class="mt-1 h-4 w-4 accent-emerald-600 rounded shrink-0">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-bold text-sm text-slate-900">#${globalIdx + 1}</span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? '✓ Aktif' : 'Nonaktif'}</span>
-                                </div>
-                                <p class="text-sm text-slate-700 mt-1 break-words">${q.text}</p>
+
+            const rows = filtered.map(({ q, globalIdx }) => {
+                const isActive = q.active !== false;
+                return `<div class="p-3.5 rounded-2xl border ${isActive ? 'border-emerald-200 bg-white' : 'border-slate-200 bg-slate-50/70 opacity-65'} flex items-start justify-between gap-3">
+                    <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleQuestionActive(${q.id})" class="mt-1 h-4 w-4 accent-emerald-600 rounded shrink-0">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-sm text-slate-900">#${globalIdx + 1}</span>
+                                ${getTypeBadge(q.type)}
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? '✓ Aktif' : 'Nonaktif'}</span>
                             </div>
-                        </label>
-                        <button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-xs font-bold shrink-0 px-2 py-1">Hapus</button>
-                    </div>`;
-                }).join('');
-                return `<div class="space-y-2.5 pt-2">
-                    <div class="flex items-center justify-between px-1">
-                        <span class="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
-                            ${TYPE_LABELS[t]} <span class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">${items.length}</span>
-                        </span>
-                    </div>
-                    <div class="space-y-2">${rows}</div>
+                            <p class="text-sm text-slate-700 mt-1 break-words">${q.text}</p>
+                        </div>
+                    </label>
+                    <button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-xs font-bold shrink-0 px-2 py-1">Hapus</button>
                 </div>`;
             }).join('');
-            list.innerHTML = groupedHtml;
-        }
-        function getTypeBadge(type) { return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${type.toUpperCase()}</span>`; }
-        function renderDosenQuestions() {
-            const list = document.getElementById('dosen-questions-list');
-            list.innerHTML = questions.map((q, idx) => `<div class="p-4 rounded-2xl border bg-slate-50/50 flex justify-between gap-4"><div><span class="font-bold text-sm">#${idx+1}</span> ${getTypeBadge(q.type)}<p class="text-sm mt-1">${q.text}</p></div><button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 text-xs font-bold">Hapus</button></div>`).join('');
+
+            list.innerHTML = `<div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between px-1">
+                    <span class="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
+                        Menampilkan: ${TYPE_LABELS[selectedType]} <span class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">${filtered.length}</span>
+                    </span>
+                </div>
+                <div class="space-y-2">${rows}</div>
+            </div>`;
         }
         function renderDosenResults() {
             results = loadFromStorage(KEY_RESULTS, []);
@@ -1325,7 +1323,8 @@
         function populateStudentIntro() {
             const activeQs = questions.filter(q => q.active !== false);
             document.getElementById('stu-exam-title').textContent = settings.title;
-            document.getElementById('stu-locked-rule').textContent = settings.penaltyMode === 1 ? 'Mode Ketat (Tanpa Toleransi)' : (settings.penaltyMode === 2 ? 'Mode Alarm Peringatan' : 'Mode Bertahap (2x Pelanggaran = Tutup)');
+            const ruleEl = document.getElementById('stu-locked-rule');
+            if (ruleEl) ruleEl.textContent = '';
             document.getElementById('stu-duration-info').textContent = `${settings.duration} Menit`;
             document.getElementById('stu-qcount-info').textContent = `${activeQs.length} Soal`;
             const sch = document.getElementById('stu-schedule-info');
