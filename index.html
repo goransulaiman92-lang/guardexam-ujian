@@ -1463,6 +1463,58 @@
             showResultScreen(rec);
         }
 
+        function triggerViolation(reason) {
+            if (!runtime.isExamActive) return;
+            runtime.violationCount += 1;
+            const mode = parseInt(settings.penaltyMode, 10) || 3;
+            const maxLabel = mode === 1 ? 1 : (mode === 2 ? '∞' : 2);
+            const violLbl = document.getElementById('exam-violation-label');
+            if (violLbl) violLbl.textContent = `${runtime.violationCount} / ${maxLabel}`;
+
+            if (mode === 1) {
+                // Mode Ketat: 1x pindah langsung tutup ujian
+                playAlarmSound(4000);
+                document.getElementById('cheat-reason').textContent = reason + ' (Mode Ketat: ujian otomatis ditutup pada pelanggaran pertama.)';
+                document.getElementById('screen-cheating').classList.remove('hidden');
+                runtime.isExamActive = false;
+                recordResult(true);
+            } else if (mode === 2) {
+                // Mode Alarm: peringatan & bunyi terus sampai tombol ditutup
+                playAlarmSound(0);
+                document.getElementById('warn-subtitle').textContent = 'Alarm Peringatan Aktif — Pelanggaran Tercatat';
+                document.getElementById('warn-message').textContent = reason;
+                document.getElementById('warn-count').textContent = `Total Pelanggaran: ${runtime.violationCount} kali`;
+                document.getElementById('modal-warning').classList.remove('hidden');
+            } else {
+                // Mode Bertahap: 1x peringatan, 2x tutup ujian
+                if (runtime.violationCount >= 2) {
+                    playAlarmSound(4000);
+                    document.getElementById('cheat-reason').textContent = reason + ' (Anda telah melanggar batas maksimal 2 kali.)';
+                    document.getElementById('screen-cheating').classList.remove('hidden');
+                    runtime.isExamActive = false;
+                    recordResult(true);
+                } else {
+                    playAlarmSound(3000);
+                    document.getElementById('warn-subtitle').textContent = 'Peringatan Terakhir (1 / 2)';
+                    document.getElementById('warn-message').textContent = reason + ' Jika terjadi lagi, ujian akan otomatis ditutup!';
+                    document.getElementById('warn-count').textContent = `Pelanggaran ke-${runtime.violationCount} dari maksimal 2`;
+                    document.getElementById('modal-warning').classList.remove('hidden');
+                }
+            }
+        }
+
+        function closeWarningModal() {
+            stopAlarmSound();
+            document.getElementById('modal-warning').classList.add('hidden');
+        }
+
+        function proceedFromCheatScreen() {
+            stopAlarmSound();
+            document.getElementById('screen-cheating').classList.add('hidden');
+            const latest = results[results.length - 1] || recordResult(true);
+            showResultScreen(latest);
+        }
+
         function showResultScreen(record) {
             runtime.isExamActive = false;
             stopAlarmSound();
@@ -1503,10 +1555,9 @@
                 lastHiddenTimestamp = Date.now();
             } else {
                 const elapsedMs = Date.now() - lastHiddenTimestamp;
-                // Hanya picu pelanggaran jika layar benar-benar sempat berpindah tab (> 1,5 detik)
-                // dan bukan sekadar layar HP mati/sleep sesaat atau notifikasi lewat
-                if (lastHiddenTimestamp > 0 && elapsedMs > 1500 && elapsedMs < 600000) {
-                    if (Date.now() - runtime.lastViolationTime > 2000) {
+                // Picu pelanggaran jika sempat berpindah tab (> 300ms)
+                if (lastHiddenTimestamp > 0 && elapsedMs > 300 && elapsedMs < 600000) {
+                    if (Date.now() - runtime.lastViolationTime > 1200) {
                         runtime.lastViolationTime = Date.now();
                         triggerViolation('Terdeteksi berpindah tab atau keluar dari halaman ujian!');
                     }
