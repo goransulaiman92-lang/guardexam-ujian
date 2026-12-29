@@ -166,449 +166,47 @@
             </div>
 
             <!-- MULTI PAKET UJIAN: 1 DOSEN BISA MEMBUAT BANYAK UJIAN -->
-            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex-1 min-w-0">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Paket Ujian Aktif (Multi-Ujian)</label>
-                    <select id="dosen-exam-selector" onchange="switchActiveExam(this.value)"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </select>
-                </div>
-                <div class="flex items-center gap-2 shrink-0 sm:pt-5">
-                    <button type="button" onclick="createNewExamPack()"
-                        class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
-                        ＋ Buat Ujian Baru
-                    </button>
-                    <button type="button" onclick="deleteCurrentExamPack()"
-                        class="px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold rounded-xl transition">
-                        Hapus Paket
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Checklist Kesiapan & Verifikasi Ujian</h3>
-                        <p class="text-xs text-slate-500">Pastikan seluruh langkah bertanda ceklist hijau (✓) sebelum membagikan kode ujian ke mahasiswa.</p>
-                    </div>
-                    <span id="checklist-overall-badge" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                        0 / 4 Terverifikasi
-                    </span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="dosen-checklist-grid"></div>
-            </div>
-
-            <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
-                <button type="button" onclick="switchDosenTab('settings')" id="dtab-settings"
-                    class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
-                    1. Pengaturan & Sanksi
-                </button>
-                <button type="button" onclick="switchDosenTab('questions')" id="dtab-questions"
-                    class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
-                    2. Bank Soal (<span id="dosen-q-count">0</span>)
-                </button>
-                <button type="button" onclick="switchDosenTab('results')" id="dtab-results"
-                    class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
-                    3. Rekap & Google Drive (<span id="dosen-r-count">0</span>)
-                </button>
-            </div>
-
-            <div id="dosen-panel-settings" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-                <form id="form-dosen-settings" class="space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Judul Ujian / Mata Kuliah</label>
-                            <input type="text" id="set-exam-title" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kode Ujian (Untuk Mahasiswa)</label>
-                            <input type="text" id="set-exam-code" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-mono uppercase font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Durasi Global Ujian (Menit)</label>
-                            <input type="number" id="set-exam-duration" min="1" max="300" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Link / ID Folder Google Drive Penyelenggara</label>
-                            <input type="text" id="set-gdrive-link" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm">
-                            <p class="text-xs text-slate-500 mt-1">Tujuan penyimpanan otomatis file laporan hasil ujian mahasiswa.</p>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Dibuka Soal (Opsional)</label>
-                            <input type="datetime-local" id="set-exam-open"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Waktu Ditutup Soal (Opsional)</label>
-                            <input type="datetime-local" id="set-exam-close"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-white">
-                        </div>
-                    </div>
-
-                    <!-- OPSI TAMPILKAN NILAI DI AKHIR UJIAN -->
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h4 class="font-bold text-emerald-950 text-sm flex items-center space-x-2">
-                                <span>📊</span>
-                                <span>Tampilkan Nilai Langsung ke Mahasiswa Setelah Selesai</span>
-                            </h4>
-                            <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
-                                Jika diaktifkan, mahasiswa langsung melihat skor otomatis begitu selesai ujian. Jika dimatikan, nilai disembunyikan dan hanya direkap ke Google Sheets dosen.
-                            </p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input type="checkbox" id="set-show-score" class="sr-only peer" checked>
-                            <div class="w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                        </label>
-                    </div>
-
-                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h4 class="font-bold text-indigo-950 text-sm flex items-center space-x-2">
-                                <span>⏱️</span>
-                                <span>Aktifkan Batas Waktu per Soal (Mode Soal Bergiliran)</span>
-                            </h4>
-                            <p class="text-xs text-indigo-800 mt-1 leading-relaxed">
-                                Jika diaktifkan, mahasiswa mengerjakan <strong>satu soal per layar</strong> dengan countdown khusus per soal.
-                            </p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input type="checkbox" id="set-per-q-timer" class="sr-only peer">
-                            <div class="w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                        </label>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-3">Mode Sanksi Anti-Curang (Terkunci untuk Mahasiswa)</label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <label class="flex flex-col p-4 rounded-2xl border-2 border-slate-200 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-red-500 has-[:checked]:bg-red-50/40">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="font-bold text-slate-900 text-sm">Mode 1: Ketat</span>
-                                    <input type="radio" name="set-penalty" value="1" class="h-4 w-4 text-red-600 focus:ring-red-500">
-                                </div>
-                                <span class="text-[11px] font-semibold text-red-700 bg-red-100 self-start px-2 py-0.5 rounded-full mb-2">Tanpa Toleransi</span>
-                                <p class="text-xs text-slate-600 leading-relaxed">Langsung tutup ujian & tampilkan pesan "Anda Curang" pada pelanggaran pertama.</p>
-                            </label>
-                            <label class="flex flex-col p-4 rounded-2xl border-2 border-slate-200 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/40">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="font-bold text-slate-900 text-sm">Mode 2: Alarm</span>
-                                    <input type="radio" name="set-penalty" value="2" class="h-4 w-4 text-amber-600 focus:ring-amber-500">
-                                </div>
-                                <span class="text-[11px] font-semibold text-amber-700 bg-amber-100 self-start px-2 py-0.5 rounded-full mb-2">Peringatan Suara</span>
-                                <p class="text-xs text-slate-600 leading-relaxed">Bunyikan alarm keras & peringatan setiap kali mahasiswa pindah tab/aplikasi.</p>
-                            </label>
-                            <label class="flex flex-col p-4 rounded-2xl border-2 border-slate-200 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="font-bold text-slate-900 text-sm">Mode 3: Bertahap</span>
-                                    <input type="radio" name="set-penalty" value="3" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500" checked>
-                                </div>
-                                <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-100 self-start px-2 py-0.5 rounded-full mb-2">Direkomendasikan</span>
-                                <p class="text-xs text-slate-600 leading-relaxed">Peringatan 1 = Alarm berbunyi. Peringatan 2 = Ujian tertutup otomatis & tercatat curang.</p>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="pt-2 flex justify-end">
-                        <button type="submit"
-                            class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center space-x-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                            <span>Simpan & Terbitkan Pengaturan</span>
-                        </button>
-                    </div>
-                </form>
-
-                <div id="dosen-qr-card" class="hidden mt-8 pt-6 border-t border-slate-200">
-                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
-                        <div class="bg-white p-3 rounded-2xl shadow-md border border-emerald-100 shrink-0">
-                            <img id="dosen-qr-image" src="" alt="Barcode QR Ujian Mahasiswa" class="w-40 h-40 object-contain rounded-lg">
-                        </div>
-                        <div class="flex-1 text-center sm:text-left space-y-2.5 min-w-0">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                                ✓ Kode Ujian & Barcode Siap Dibagikan
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-700">Paket Ujian Aktif (Multi-Ujian)</label>
+                            <span id="active-pack-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                ✓ Siap / Aktif
                             </span>
-                            <h4 class="text-base sm:text-lg font-extrabold text-slate-900">
-                                Barcode Portal Mahasiswa (<span id="dosen-qr-code-label" class="font-mono text-emerald-700"></span>)
-                            </h4>
-                            <p class="text-xs text-slate-600">Mahasiswa yang memindai barcode ini akan <strong>langsung masuk ke portal ujian</strong> dengan kode ujian otomatis terisi.</p>
-                            <div class="flex items-center gap-2 bg-white border border-emerald-200 rounded-xl p-2">
-                                <input type="text" id="dosen-qr-url-input" readonly class="flex-1 text-xs font-mono text-slate-700 bg-transparent outline-none px-1 truncate">
-                                <button type="button" onclick="copyExamLink()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition shrink-0">
-                                    Salin Link
-                                </button>
-                            </div>
-                            <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
-                                <button type="button" onclick="downloadQRCode()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">
-                                    ⬇ Unduh Barcode
-                                </button>
-                                <button type="button" onclick="openStudentPortalFromDosen()" class="px-4 py-2 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-semibold rounded-xl transition">
-                                    Uji Buka Portal Mahasiswa →
-                                </button>
-                            </div>
+                            <span id="active-pack-score-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                Total Skor: 0 pt
+                            </span>
                         </div>
+                        <select id="dosen-exam-selector" onchange="switchActiveExam(this.value)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </select>
                     </div>
-                </div>
-
-                <div class="mt-8 pt-6 border-t border-slate-200 space-y-4">
-                    <div>
-                        <h4 class="text-sm font-bold text-slate-900">🔐 Ubah Password Pribadi Dosen</h4>
-                        <p class="text-xs text-slate-500 mt-0.5">Password ini khusus milik Anda untuk mengunci akses ke Panel Penyelenggara.</p>
-                    </div>
-                    <form id="form-change-dosen-pass" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <input type="password" id="change-pass-new" minlength="4" required placeholder="Password baru (min. 4 karakter)"
-                            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <input type="password" id="change-pass-confirm" minlength="4" required placeholder="Ulangi password baru"
-                            class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <button type="submit"
-                            class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-sm transition">
-                            Simpan Password Baru
+                    <div class="flex items-center gap-2 shrink-0 sm:pt-5">
+                        <button type="button" onclick="createNewExamPack()"
+                            class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+                            ＋ Buat Ujian Baru
                         </button>
-                    </form>
+                        <button type="button" onclick="deleteCurrentExamPack()"
+                            class="px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold rounded-xl transition">
+                            Hapus Paket
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            <!-- Tab Content 2: Bank Soal -->
-            <div id="dosen-panel-questions" class="hidden space-y-6">
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-5 border-b border-slate-100">
-                        <div>
-                            <h3 class="text-lg font-extrabold text-slate-900">Buat Soal Baru</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Ikuti 3 langkah singkat di bawah ini untuk menambahkan soal ke ujian.</p>
-                        </div>
-                        <span class="self-start sm:self-center text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
-                            Mode Mudah
-                        </span>
-                    </div>
-
-                    <form id="form-add-question" class="space-y-6">
-                        <select id="new-q-type" class="hidden" onchange="renderNewQuestionInputs()">
-                            <option value="mcq">Pilihan Ganda</option>
-                            <option value="tf">Benar / Salah</option>
-                            <option value="short">Isian Singkat</option>
-                            <option value="matching">Mencocokkan</option>
-                            <option value="essay">Esai Singkat</option>
-                        </select>
-
-                        <div class="space-y-3">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-                                <h4 class="text-sm font-bold text-slate-800">Pilih Tipe & Tulis Pertanyaan</h4>
-                            </div>
-                            <div class="flex flex-wrap gap-2" id="q-type-pills">
-                                <button type="button" onclick="selectQuestionType('mcq')" data-type="mcq" class="q-type-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm">◉ Pilihan Ganda</button>
-                                <button type="button" onclick="selectQuestionType('tf')" data-type="tf" class="q-type-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">✓✕ Benar / Salah</button>
-                                <button type="button" onclick="selectQuestionType('short')" data-type="short" class="q-type-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">✎ Isian Singkat</button>
-                                <button type="button" onclick="selectQuestionType('matching')" data-type="matching" class="q-type-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">⇄ Mencocokkan</button>
-                                <button type="button" onclick="selectQuestionType('essay')" data-type="essay" class="q-type-pill px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50">¶ Esai Singkat</button>
-                            </div>
-                            <textarea id="new-q-text" rows="2" required placeholder="Tulis pertanyaan atau instruksi soal di sini..."
-                                class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-y"></textarea>
-                        </div>
-
-                        <div class="space-y-3">
-                            <div class="flex items-center space-x-2">
-                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
-                                <h4 class="text-sm font-bold text-slate-800">Atur Pilihan Jawaban & Kunci Benar</h4>
-                            </div>
-                            <div id="new-q-dynamic-fields" class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-3"></div>
-                        </div>
-
-                        <details class="group bg-indigo-50/50 border border-indigo-100 rounded-2xl overflow-hidden">
-                            <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between text-sm font-bold text-indigo-950 select-none hover:bg-indigo-50 transition">
-                                <div class="flex items-center space-x-2">
-                                    <span class="w-6 h-6 rounded-full bg-indigo-200 text-indigo-800 text-xs font-bold flex items-center justify-center shrink-0">3</span>
-                                    <span>Atur Bobot Skor, Gambar, Video, atau Batas Waktu <span class="font-normal text-indigo-700 text-xs">(Opsional)</span></span>
-                                </div>
-                                <span class="text-indigo-500 text-xs group-open:rotate-180 transition-transform">▼</span>
-                            </summary>
-                            <div class="px-4 pb-4 pt-2 border-t border-indigo-100/80 grid grid-cols-1 sm:grid-cols-4 gap-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-indigo-900 mb-1">Bobot Skor / Poin Soal</label>
-                                    <input type="number" id="new-q-score" min="1" max="1000" value="10" placeholder="Default: 10" class="w-full px-3 py-2 rounded-xl border border-indigo-300 text-xs font-bold bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Link Gambar</label>
-                                    <input type="url" id="new-q-image" placeholder="https://.../gambar.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Link Video YouTube / .mp4</label>
-                                    <input type="url" id="new-q-video" placeholder="https://youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Waktu (Detik)</label>
-                                    <input type="number" id="new-q-time" min="0" max="600" placeholder="Contoh: 45 (0 = bebas)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-                                </div>
-                            </div>
-                        </details>
-
-                        <div class="pt-1 flex justify-end">
-                            <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md transition">
-                                ＋ Simpan Soal ke Daftar
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                         <div>
                             <h3 class="text-lg font-extrabold text-slate-900">Daftar Soal Aktif</h3>
                             <p class="text-xs text-slate-500">Semua soal di bawah ini akan dikerjakan oleh mahasiswa secara berurutan.</p>
                         </div>
-                        <span class="self-start sm:self-center text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">✓ Tersimpan Otomatis</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="bank-soal-total-score" class="self-start sm:self-center text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">Akumulasi Skor Semua Tipe: 0 pt</span>
+                            <span class="self-start sm:self-center text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">✓ Tersimpan Otomatis</span>
+                        </div>
                     </div>
                     <div id="dosen-questions-list" class="space-y-3"></div>
                 </div>
-            </div>
-
-            <!-- Tab Content 3: Rekap Hasil -->
-            <div id="dosen-panel-results" class="hidden bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Monitoring Real-time & Rekap Hasil Ujian</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Terhubung ke folder GDrive: <span id="rekap-gdrive-label" class="font-mono text-indigo-600"></span></p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="renderDosenResults(); showToast('Data monitoring diperbarui!', 'info')"
-                            class="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold rounded-xl border border-indigo-200 transition">
-                            ↻ Refresh
-                        </button>
-                        <button type="button" onclick="exportAllResultsCSV()"
-                            class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-                            Export CSV
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
-                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Peserta</p>
-                        <p id="stat-total" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
-                        <p class="text-[11px] font-semibold text-blue-600 uppercase">Sedang Mengerjakan</p>
-                        <p id="stat-active" class="text-xl font-extrabold text-blue-700 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
-                        <p class="text-[11px] font-semibold text-emerald-600 uppercase">Selesai Normal</p>
-                        <p id="stat-done" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</p>
-                    </div>
-                    <div class="bg-red-50 border border-red-200 rounded-2xl p-3.5">
-                        <p class="text-[11px] font-semibold text-red-600 uppercase">Ditutup (Curang)</p>
-                        <p id="stat-cheat" class="text-xl font-extrabold text-red-700 mt-0.5">0</p>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
-                            <tr>
-                                <th class="px-4 py-3 font-semibold">Nama & NIM</th>
-                                <th class="px-4 py-3 font-semibold">Status Ujian</th>
-                                <th class="px-4 py-3 font-semibold">Progres Dikerjakan</th>
-                                <th class="px-4 py-3 font-semibold">Skor Otomatis</th>
-                                <th class="px-4 py-3 font-semibold">Pelanggaran</th>
-                                <th class="px-4 py-3 font-semibold">Waktu Update</th>
-                                <th class="px-4 py-3 font-semibold">Sync GDrive</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dosen-results-tbody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW 3A: PORTAL MAHASISWA -->
-        <section id="view-student-login" class="hidden max-w-2xl mx-auto animate-pop">
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-7 text-white">
-                    <span class="inline-block px-2.5 py-1 bg-white/20 text-white text-xs font-semibold rounded-lg mb-2" id="stu-exam-title">Judul Ujian</span>
-                    <h2 class="text-2xl font-bold">Portal Ujian Mahasiswa</h2>
-                    <p class="text-emerald-100 text-sm mt-1">Lengkapi identitas Anda untuk membuka soal pertama.</p>
-                </div>
-                <div class="p-6 sm:p-8 space-y-6">
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start space-x-3">
-                        <div class="text-sm text-amber-950">
-                            <p class="font-bold">Informasi Ujian:</p>
-                            <p id="stu-locked-rule" class="hidden"></p>
-                            <p class="text-xs text-amber-800 mt-1">Durasi: <strong id="stu-duration-info">15 Menit</strong> • Jumlah Soal: <strong id="stu-qcount-info">5 Soal</strong></p>
-                            <p id="stu-schedule-info" class="hidden text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 mt-2"></p>
-                        </div>
-                    </div>
-                    <form id="form-student-login" class="space-y-4">
-                        <div id="stu-code-group">
-                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kode Ujian</label>
-                            <input type="text" id="stu-code-input" required placeholder="Masukkan kode dari dosen"
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono uppercase font-bold text-sm">
-                        </div>
-                        <div id="stu-code-verified-badge" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-emerald-800">Kode Ujian Terdeteksi dari Barcode/Link:</span>
-                            <span id="stu-code-verified-text" class="font-mono font-extrabold text-sm text-emerald-700"></span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
-                                <input type="text" id="stu-name-input" required placeholder="Contoh: Budi Santoso"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1.5">NIM</label>
-                                <input type="text" id="stu-nim-input" required placeholder="Contoh: 2304101055"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                            </div>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-3 pt-3">
-                            <button type="button" id="btn-stu-back-home" onclick="switchView('home')" class="py-3 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">← Kembali</button>
-                            <button type="submit" class="flex-1 py-3 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-md transition text-sm sm:text-base">Daftar & Mulai Kerjakan Soal →</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </section>
-
-        <!-- VIEW 3B: HALAMAN UJIAN AKTIF -->
-        <section id="view-exam" class="hidden space-y-5 animate-pop">
-            <div class="sticky top-16 z-20 bg-white/95 backdrop-blur-md rounded-2xl shadow-md border border-slate-200 p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center space-x-3">
-                        <span class="h-3 w-3 rounded-full bg-emerald-500 security-dot shrink-0"></span>
-                        <div>
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pemantauan Aktif</p>
-                            <p class="text-xs sm:text-sm font-bold text-slate-900" id="exam-student-label">-</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-3 sm:space-x-5">
-                        <div class="text-center">
-                            <p class="text-[11px] text-slate-500 font-medium">Pelanggaran</p>
-                            <p id="exam-violation-label" class="text-sm font-bold text-slate-900">0 / 2</p>
-                        </div>
-                        <div class="bg-slate-900 text-white px-4 py-1.5 rounded-xl font-mono font-bold text-base sm:text-lg tracking-wider" id="exam-timer">15:00</div>
-                    </div>
-                </div>
-                <div class="space-y-1">
-                    <div class="flex justify-between text-[11px] font-semibold text-slate-500">
-                        <span>Progres Pengerjaan</span>
-                        <span id="exam-progress-text">Sudah Dikerjakan: 0 / 0 Soal (0%)</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="exam-progress-bar" class="h-2 bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
-                <div class="lg:col-span-3 space-y-4">
-                    <div id="exam-questions-container" class="space-y-4"></div>
-                    <div id="per-q-nav-bar" class="hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between gap-3">
-                        <button type="button" id="btn-prev-q" onclick="goToQuestionIndex(runtime.currentQuestionIndex - 1)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-semibold rounded-xl text-sm transition">← Sebelumnya</button>
-                        <span id="per-q-counter" class="text-xs sm:text-sm font-bold text-slate-600">Soal 1 / 5</span>
-                        <button type="button" id="btn-next-q" onclick="goToQuestionIndex(runtime.currentQuestionIndex + 1)" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow transition">Soal Berikutnya →</button>
-                    </div>
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                         <p class="text-xs sm:text-sm text-slate-600">Pastikan seluruh soal telah dijawab sebelum menekan tombol kumpulkan.</p>
                         <button type="button" onclick="finishExam(false)" class="w-full sm:w-auto px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md transition text-sm">Kumpulkan & Selesai Ujian</button>
@@ -752,57 +350,58 @@
         const KEY_DOSEN_AUTH = 'guardexam_pro_dosen_auth_v1';
         const KEY_DOSEN_REGISTRY = 'guardexam_pro_dosen_registry_v1';
         const KEY_SETTINGS_VERIFIED = 'guardexam_pro_settings_verified_v1';
-        const KEY_EXAMS_LIST = 'guardexam_pro_exams_list_v1';
-        const KEY_ACTIVE_EXAM_ID = 'guardexam_pro_active_exam_id_v1';
-        const ADMIN_MASTER_PIN = 'admin2026';
-
-        const defaultSettings = {
-            title: "Ujian Tengah Semester — Rekayasa Perangkat Lunak",
-            code: "UJIAN2026",
-            duration: 20,
-            gdrive: "https://drive.google.com/drive/folders/1U0M3Rw8BuvWAc0ephajdASrq1N137DTW",
-            penaltyMode: 3,
-            enablePerQuestionTimer: false,
-            showScoreAtEnd: true,
-            openAt: "",
-            closeAt: ""
-        };
-
-        const defaultQuestions = [
-            {
-                id: 101, type: 'mcq', active: true, score: 10,
-                text: 'API bawaan browser yang digunakan untuk mendeteksi apakah pengguna berpindah tab adalah...',
-                imageUrl: '', videoUrl: '', timeLimit: 45,
-                options: ['Geolocation API', 'Page Visibility API', 'Canvas API', 'Fetch API'],
-                correct: 1
-            }
-        ];
-
-        let settings = loadFromStorage(KEY_SETTINGS, defaultSettings);
-        let questions = loadFromStorage(KEY_QUESTIONS, defaultQuestions);
-        let results = loadFromStorage(KEY_RESULTS, []);
-        let examsList = loadFromStorage(KEY_EXAMS_LIST, []);
-        if (!Array.isArray(examsList) || examsList.length === 0) {
-            examsList = [{ id: 'EXAM-' + Date.now(), settings: JSON.parse(JSON.stringify(settings)), questions: JSON.parse(JSON.stringify(questions)), verified: !!loadFromStorage(KEY_SETTINGS_VERIFIED, false) }];
-            saveToStorage(KEY_EXAMS_LIST, examsList);
+        function getExamTotalScore(qsList) {
+            return (qsList || [])
+                .filter(q => q.active !== false)
+                .reduce((sum, q) => sum + (Number(q.score) > 0 ? Number(q.score) : 10), 0);
         }
-        let activeExamId = loadFromStorage(KEY_ACTIVE_EXAM_ID, examsList[0].id);
-        if (!examsList.some(ex => ex.id === activeExamId)) activeExamId = examsList[0].id;
 
-        function syncCurrentExamToList() {
-            const idx = examsList.findIndex(ex => ex.id === activeExamId);
-            if (idx >= 0) {
-                examsList[idx].settings = JSON.parse(JSON.stringify(settings));
-                examsList[idx].questions = JSON.parse(JSON.stringify(questions));
-                examsList[idx].verified = !!loadFromStorage(KEY_SETTINGS_VERIFIED, false);
-                saveToStorage(KEY_EXAMS_LIST, examsList);
-            }
+        function isExamPackReady(pack) {
+            const activeCount = (pack.questions || []).filter(q => q.active !== false).length;
+            return !!pack.verified && activeCount > 0;
         }
 
         function renderExamSelector() {
             const sel = document.getElementById('dosen-exam-selector');
             if (!sel) return;
-            sel.innerHTML = examsList.map(ex => `<option value="${ex.id}" ${ex.id === activeExamId ? 'selected' : ''}>${ex.settings.title} (${ex.settings.code}) — ${ex.questions.length} Soal</option>`).join('');
+            sel.innerHTML = examsList.map(ex => {
+                const activeCount = (ex.questions || []).filter(q => q.active !== false).length;
+                const totalPt = getExamTotalScore(ex.questions);
+                const ready = isExamPackReady(ex);
+                const statusTag = ready ? '✓ AKTIF' : '⚠ Belum Siap';
+                return `<option value="${ex.id}" ${ex.id === activeExamId ? 'selected' : ''}>[${statusTag}] ${ex.settings.title} (${ex.settings.code}) — ${activeCount} Soal Aktif • ${totalPt} pt</option>`;
+            }).join('');
+
+            const curPack = examsList.find(ex => ex.id === activeExamId);
+            const statusBadge = document.getElementById('active-pack-status-badge');
+            const scoreBadge = document.getElementById('active-pack-score-badge');
+            const totalScoreVal = getExamTotalScore(questions);
+            const activeCountCur = (questions || []).filter(q => q.active !== false).length;
+            const curReady = !!loadFromStorage(KEY_SETTINGS_VERIFIED, false) && activeCountCur > 0;
+
+            if (statusBadge) {
+                if (curReady) {
+                    statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200';
+                    statusBadge.textContent = `✓ Kode Oke / Aktif (${settings.code})`;
+                } else {
+                    statusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                    statusBadge.textContent = `⚠ Belum Siap (${activeCountCur} soal aktif)`;
+                }
+            }
+            if (scoreBadge) {
+                scoreBadge.textContent = `Akumulasi Skor: ${totalScoreVal} pt`;
+            }
+            const bankScoreEl = document.getElementById('bank-soal-total-score');
+            if (bankScoreEl) {
+                bankScoreEl.textContent = `Akumulasi Skor Semua Tipe: ${totalScoreVal} pt (${activeCountCur} soal aktif)`;
+            }
+        }
+        function openStudentPortalFromDosen() {
+            syncCurrentExamToList();
+            saveToStorage(KEY_SETTINGS, settings);
+            saveToStorage(KEY_QUESTIONS, questions);
+            switchView('student-login');
+            document.getElementById('stu-code-input').value = settings.code;
         }
 
         function switchActiveExam(examId) {
@@ -1326,6 +925,7 @@
             q.active = q.active === false ? true : false;
             saveToStorage(KEY_QUESTIONS, questions);
             syncCurrentExamToList();
+            renderExamSelector();
             renderDosenQuestions();
             showToast(q.active ? 'Soal diaktifkan untuk ujian.' : 'Soal dinonaktifkan sementara.', 'info');
         }
@@ -1335,6 +935,7 @@
             q.score = Math.max(1, parseInt(val, 10) || 10);
             saveToStorage(KEY_QUESTIONS, questions);
             syncCurrentExamToList();
+            renderExamSelector();
             showToast(`Bobot skor soal diperbarui menjadi ${q.score} poin.`, 'success');
         }
         function deleteQuestion(id) {
@@ -1424,6 +1025,16 @@
         function renderStudentQuestions() {
             const activeQs = questions.filter(q => q.active !== false);
             const box = document.getElementById('exam-questions-container');
+            if (!box) return;
+            if (activeQs.length === 0) {
+                box.innerHTML = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-8 text-center space-y-2">
+                    <p class="text-base font-bold text-amber-900">Belum Ada Soal Aktif</p>
+                    <p class="text-xs text-amber-800">Dosen penyelenggara belum menambahkan atau mengaktifkan soal untuk kode ujian <strong>${settings.code}</strong>. Silakan hubungi dosen atau muat ulang link terbaru dari barcode.</p>
+                </div>`;
+                document.getElementById('exam-nav-grid').innerHTML = '';
+                updateExamProgress();
+                return;
+            }
             box.innerHTML = activeQs.map((q, idx) => {
                 let inputHtml = '';
                 if (q.type === 'mcq') {
@@ -1543,29 +1154,29 @@
                 doneMsg.classList.add('hidden');
             }
             switchView('result');
-        }
-
-        function triggerViolation(reason) {
-            runtime.violationCount++;
-            playAlarmSound(1500);
-            if (settings.penaltyMode === 1 || (settings.penaltyMode === 3 && runtime.violationCount >= 2)) {
-                runtime.isExamActive = false;
-                document.getElementById('cheat-reason').textContent = reason;
-                document.getElementById('screen-cheating').classList.remove('hidden');
-            } else {
-                document.getElementById('warn-message').textContent = reason;
-                document.getElementById('warn-count').textContent = `Pelanggaran ke-${runtime.violationCount}`;
-                document.getElementById('modal-warning').classList.remove('hidden');
-            }
-        }
-        function closeWarningModal() { stopAlarmSound(); document.getElementById('modal-warning').classList.add('hidden'); }
-        function proceedFromCheatScreen() { stopAlarmSound(); document.getElementById('screen-cheating').classList.add('hidden'); const rec = recordResult(true); showResultScreen(rec); }
+        let lastHiddenTimestamp = 0;
+        let isPageUnloading = false;
+        window.addEventListener('pagehide', () => { isPageUnloading = true; });
+        window.addEventListener('beforeunload', () => { isPageUnloading = true; });
 
         document.addEventListener('visibilitychange', () => {
             const viewExam = document.getElementById('view-exam');
             const isExamVisible = viewExam && !viewExam.classList.contains('hidden');
-            if (document.hidden && runtime.isExamActive && isExamVisible) {
-                triggerViolation('Terdeteksi berpindah tab atau keluar dari halaman ujian!');
+            if (!runtime.isExamActive || !isExamVisible || isPageUnloading) return;
+
+            if (document.hidden) {
+                lastHiddenTimestamp = Date.now();
+            } else {
+                const elapsedMs = Date.now() - lastHiddenTimestamp;
+                // Hanya picu pelanggaran jika layar benar-benar sempat berpindah tab (> 1,5 detik)
+                // dan bukan sekadar layar HP mati/sleep sesaat atau notifikasi lewat
+                if (lastHiddenTimestamp > 0 && elapsedMs > 1500 && elapsedMs < 600000) {
+                    if (Date.now() - runtime.lastViolationTime > 2000) {
+                        runtime.lastViolationTime = Date.now();
+                        triggerViolation('Terdeteksi berpindah tab atau keluar dari halaman ujian!');
+                    }
+                }
+                lastHiddenTimestamp = 0;
             }
         });
 
