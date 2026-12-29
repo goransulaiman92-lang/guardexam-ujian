@@ -708,7 +708,7 @@
             }
         });
 
-        document.getElementById('form-change-dosen-pass').addEventListener('submit', function(e) {
+        document.getElementById('form-change-dosen-pass')?.addEventListener('submit', function(e) {
             e.preventDefault();
             const np = document.getElementById('change-pass-new').value;
             if (np !== document.getElementById('change-pass-confirm').value) { showToast('Konfirmasi tidak cocok!', 'error'); return; }
@@ -850,7 +850,7 @@
         function downloadQRCode() { const a = document.createElement('a'); a.href = document.getElementById('dosen-qr-image').src; a.target = '_blank'; a.download = `Barcode_${settings.code}.png`; a.click(); }
         function openStudentPortalFromDosen() { switchView('student-login'); document.getElementById('stu-code-input').value = settings.code; }
 
-        document.getElementById('form-dosen-settings').addEventListener('submit', function(e) {
+        document.getElementById('form-dosen-settings')?.addEventListener('submit', function(e) {
             e.preventDefault();
             settings = {
                 title: document.getElementById('set-exam-title').value.trim(),
@@ -897,7 +897,7 @@
                 box.innerHTML = `<p class="text-xs text-slate-600">Jawaban esai akan direkap untuk dinilai manual.</p>`;
             }
         }
-        document.getElementById('form-add-question').addEventListener('submit', function(e) {
+        document.getElementById('form-add-question')?.addEventListener('submit', function(e) {
             e.preventDefault();
             const type = document.getElementById('new-q-type').value;
             const newQ = {
@@ -1074,7 +1074,7 @@
             document.getElementById('exam-progress-bar').style.width = `${pct}%`;
         }
 
-        document.getElementById('form-student-login').addEventListener('submit', function(e) {
+        document.getElementById('form-student-login')?.addEventListener('submit', function(e) {
             e.preventDefault();
             const code = (document.getElementById('stu-code-input').value || settings.code || '').trim().toUpperCase();
             if (!runtime.isBarcodeMode && code !== settings.code.toUpperCase()) { showToast('Kode ujian tidak sesuai!', 'error'); return; }
@@ -1154,6 +1154,8 @@
                 doneMsg.classList.add('hidden');
             }
             switchView('result');
+        }
+
         let lastHiddenTimestamp = 0;
         let isPageUnloading = false;
         window.addEventListener('pagehide', () => { isPageUnloading = true; });
