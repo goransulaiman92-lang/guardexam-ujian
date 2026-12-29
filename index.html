@@ -633,7 +633,10 @@
                             <div id="res-sync-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: 100%"></div>
                         </div>
                     </div>
-                    <button type="button" onclick="switchView('home')" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition text-sm">Kembali ke Beranda</button>
+                    <button type="button" id="btn-res-back-home" onclick="switchView('home')" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition text-sm">Kembali ke Beranda</button>
+                    <p id="res-student-done-msg" class="hidden text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-3 px-4">
+                        ✓ Ujian telah selesai dan tersimpan. Anda dapat menutup halaman ini.
+                    </p>
                 </div>
             </div>
         </section>
@@ -764,7 +767,8 @@
             isExamActive: false, violationCount: 0, lastViolationTime: 0,
             timerSeconds: 0, timerInterval: null, currentQuestionIndex: 0,
             perQSecondsLeft: 0, perQInterval: null, lockedQuestionIds: {},
-            answers: {}, audioCtx: null, alarmInterval: null
+            answers: {}, audioCtx: null, alarmInterval: null,
+            isBarcodeMode: false
         };
 
         function loadFromStorage(key, fallback) {
@@ -822,7 +826,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function handleLogoClick() { if (!runtime.isExamActive) switchView('home'); }
+        function handleLogoClick() { if (!runtime.isExamActive && !runtime.isBarcodeMode) switchView('home'); }
         function getDosenAuth() { return loadFromStorage(KEY_DOSEN_AUTH, null); }
         function getDosenRegistry() { return loadFromStorage(KEY_DOSEN_REGISTRY, []); }
 
@@ -1287,6 +1291,15 @@
             document.getElementById('res-score-hidden-box').classList.toggle('hidden', showScore);
             document.getElementById('res-score-value').textContent = record.score;
             document.getElementById('res-sync-text').textContent = '✓ Hasil berhasil dikirim ke Google Sheets & Google Drive!';
+            const btnHome = document.getElementById('btn-res-back-home');
+            const doneMsg = document.getElementById('res-student-done-msg');
+            if (runtime.isBarcodeMode) {
+                btnHome.classList.add('hidden');
+                doneMsg.classList.remove('hidden');
+            } else {
+                btnHome.classList.remove('hidden');
+                doneMsg.classList.add('hidden');
+            }
             switchView('result');
         }
 
@@ -1314,6 +1327,7 @@
         updateHomeDosenStatus();
         const paramKode = new URLSearchParams(window.location.search).get('kode');
         if (paramKode) {
+            runtime.isBarcodeMode = true;
             const cleanKode = paramKode.toUpperCase();
             switchView('student-login');
             document.getElementById('stu-code-input').value = cleanKode;
