@@ -76,7 +76,7 @@
                 </div>
             </button>
             <div class="flex items-center space-x-3">
-                <span id="header-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200" id="header-badge">
                     Portal Utama
                 </span>
             </div>
@@ -164,6 +164,26 @@
                     class="self-start sm:self-center px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white text-sm font-semibold rounded-xl border border-white/25 transition shrink-0">
                     ← Keluar Panel
                 </button>
+            </div>
+
+            <!-- MULTI PAKET UJIAN: 1 DOSEN BISA MEMBUAT BANYAK UJIAN -->
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-1">Paket Ujian Aktif (Multi-Ujian)</label>
+                    <select id="dosen-exam-selector" onchange="switchActiveExam(this.value)"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 sm:pt-5">
+                    <button type="button" onclick="createNewExamPack()"
+                        class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition">
+                        ＋ Buat Ujian Baru
+                    </button>
+                    <button type="button" onclick="deleteCurrentExamPack()"
+                        class="px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold rounded-xl transition">
+                        Hapus Paket
+                    </button>
+                </div>
             </div>
 
             <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
@@ -634,8 +654,8 @@
                         </div>
                     </div>
                     <button type="button" id="btn-res-back-home" onclick="switchView('home')" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition text-sm">Kembali ke Beranda</button>
-                    <p id="res-student-done-msg" class="hidden text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-3 px-4">
-                        ✓ Ujian telah selesai dan tersimpan. Anda dapat menutup halaman ini.
+                    <p id="res-student-done-msg" class="hidden text-center text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl py-4 px-4 leading-relaxed">
+                        ✓ Terima kasih telah mengikuti ujian.<br><span class="text-xs font-medium text-emerald-700">Seluruh jawaban Anda telah tersimpan. Anda dapat menutup halaman ini.</span>
                     </p>
                 </div>
             </div>
@@ -734,6 +754,8 @@
         const KEY_DOSEN_AUTH = 'guardexam_pro_dosen_auth_v1';
         const KEY_DOSEN_REGISTRY = 'guardexam_pro_dosen_registry_v1';
         const KEY_SETTINGS_VERIFIED = 'guardexam_pro_settings_verified_v1';
+        const KEY_EXAMS_LIST = 'guardexam_pro_exams_list_v1';
+        const KEY_ACTIVE_EXAM_ID = 'guardexam_pro_active_exam_id_v1';
         const ADMIN_MASTER_PIN = 'admin2026';
 
         const defaultSettings = {
@@ -750,7 +772,7 @@
 
         const defaultQuestions = [
             {
-                id: 101, type: 'mcq',
+                id: 101, type: 'mcq', active: true,
                 text: 'API bawaan browser yang digunakan untuk mendeteksi apakah pengguna berpindah tab adalah...',
                 imageUrl: '', videoUrl: '', timeLimit: 45,
                 options: ['Geolocation API', 'Page Visibility API', 'Canvas API', 'Fetch API'],
@@ -761,6 +783,71 @@
         let settings = loadFromStorage(KEY_SETTINGS, defaultSettings);
         let questions = loadFromStorage(KEY_QUESTIONS, defaultQuestions);
         let results = loadFromStorage(KEY_RESULTS, []);
+        let examsList = loadFromStorage(KEY_EXAMS_LIST, []);
+        if (!Array.isArray(examsList) || examsList.length === 0) {
+            examsList = [{ id: 'EXAM-' + Date.now(), settings: JSON.parse(JSON.stringify(settings)), questions: JSON.parse(JSON.stringify(questions)), verified: !!loadFromStorage(KEY_SETTINGS_VERIFIED, false) }];
+            saveToStorage(KEY_EXAMS_LIST, examsList);
+        }
+        let activeExamId = loadFromStorage(KEY_ACTIVE_EXAM_ID, examsList[0].id);
+        if (!examsList.some(ex => ex.id === activeExamId)) activeExamId = examsList[0].id;
+
+        function syncCurrentExamToList() {
+            const idx = examsList.findIndex(ex => ex.id === activeExamId);
+            if (idx >= 0) {
+                examsList[idx].settings = JSON.parse(JSON.stringify(settings));
+                examsList[idx].questions = JSON.parse(JSON.stringify(questions));
+                examsList[idx].verified = !!loadFromStorage(KEY_SETTINGS_VERIFIED, false);
+                saveToStorage(KEY_EXAMS_LIST, examsList);
+            }
+        }
+
+        function renderExamSelector() {
+            const sel = document.getElementById('dosen-exam-selector');
+            if (!sel) return;
+            sel.innerHTML = examsList.map(ex => `<option value="${ex.id}" ${ex.id === activeExamId ? 'selected' : ''}>${ex.settings.title} (${ex.settings.code}) — ${ex.questions.length} Soal</option>`).join('');
+        }
+
+        function switchActiveExam(examId) {
+            syncCurrentExamToList();
+            const target = examsList.find(ex => ex.id === examId);
+            if (!target) return;
+            activeExamId = target.id;
+            settings = JSON.parse(JSON.stringify(target.settings));
+            questions = JSON.parse(JSON.stringify(target.questions));
+            saveToStorage(KEY_ACTIVE_EXAM_ID, activeExamId);
+            saveToStorage(KEY_SETTINGS, settings);
+            saveToStorage(KEY_QUESTIONS, questions);
+            saveToStorage(KEY_SETTINGS_VERIFIED, !!target.verified);
+            loadDosenUI();
+            showToast(`Beralih ke paket: ${settings.title}`, 'info');
+        }
+
+        function createNewExamPack() {
+            syncCurrentExamToList();
+            const newId = 'EXAM-' + Date.now();
+            const newCode = 'UJIAN' + Math.floor(100 + Math.random() * 900);
+            const newPack = {
+                id: newId,
+                settings: { ...JSON.parse(JSON.stringify(defaultSettings)), title: `Paket Ujian Baru (${newCode})`, code: newCode },
+                questions: [],
+                verified: false
+            };
+            examsList.push(newPack);
+            saveToStorage(KEY_EXAMS_LIST, examsList);
+            switchActiveExam(newId);
+            showToast(`Paket ujian baru "${newCode}" dibuat! Silakan atur & simpan.`, 'success');
+        }
+
+        function deleteCurrentExamPack() {
+            if (examsList.length <= 1) {
+                showToast('Minimal harus ada 1 paket ujian.', 'error');
+                return;
+            }
+            examsList = examsList.filter(ex => ex.id !== activeExamId);
+            saveToStorage(KEY_EXAMS_LIST, examsList);
+            switchActiveExam(examsList[0].id);
+            showToast('Paket ujian berhasil dihapus.', 'info');
+        }
 
         const runtime = {
             sessionId: null, studentName: '', studentNim: '',
@@ -1062,6 +1149,7 @@
         }
 
         function loadDosenUI() {
+            renderExamSelector();
             document.getElementById('set-exam-title').value = settings.title;
             document.getElementById('set-exam-code').value = settings.code;
             document.getElementById('set-exam-duration').value = settings.duration;
@@ -1110,6 +1198,8 @@
             };
             saveToStorage(KEY_SETTINGS, settings);
             saveToStorage(KEY_SETTINGS_VERIFIED, true);
+            syncCurrentExamToList();
+            renderExamSelector();
             renderDosenChecklist();
             renderExamQRCode();
             showToast('Pengaturan disimpan & Barcode siap dibagikan!', 'success');
@@ -1143,7 +1233,7 @@
             e.preventDefault();
             const type = document.getElementById('new-q-type').value;
             const newQ = {
-                id: Date.now(), type,
+                id: Date.now(), type, active: true,
                 text: document.getElementById('new-q-text').value.trim(),
                 imageUrl: document.getElementById('new-q-image').value.trim(),
                 videoUrl: document.getElementById('new-q-video').value.trim(),
@@ -1154,14 +1244,67 @@
             else if (type === 'short') newQ.correct = document.getElementById('short-correct').value.trim();
             else if (type === 'matching') newQ.pairs = [{ left: document.getElementById('match-l-0').value.trim(), right: document.getElementById('match-r-0').value.trim() }, { left: document.getElementById('match-l-1').value.trim(), right: document.getElementById('match-r-1').value.trim() }];
             questions.push(newQ); saveToStorage(KEY_QUESTIONS, questions);
+            syncCurrentExamToList();
+            renderExamSelector();
             document.getElementById('new-q-text').value = '';
             document.getElementById('dosen-q-count').textContent = questions.length;
             renderDosenQuestions(); renderDosenChecklist(); showToast('Soal ditambahkan!', 'success');
         });
+        function toggleQuestionActive(id) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+            q.active = q.active === false ? true : false;
+            saveToStorage(KEY_QUESTIONS, questions);
+            syncCurrentExamToList();
+            renderDosenQuestions();
+            showToast(q.active ? 'Soal diaktifkan untuk ujian.' : 'Soal dinonaktifkan sementara.', 'info');
+        }
         function deleteQuestion(id) {
             questions = questions.filter(q => q.id !== id);
             saveToStorage(KEY_QUESTIONS, questions);
+            syncCurrentExamToList();
+            renderExamSelector();
+            document.getElementById('dosen-q-count').textContent = questions.length;
             renderDosenQuestions(); renderDosenChecklist();
+        }
+        const TYPE_LABELS = { mcq: 'Pilihan Ganda', tf: 'Benar / Salah', short: 'Isian Singkat', matching: 'Mencocokkan', essay: 'Esai Singkat' };
+        function getTypeBadge(type) { return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${TYPE_LABELS[type] || type.toUpperCase()}</span>`; }
+        function renderDosenQuestions() {
+            const list = document.getElementById('dosen-questions-list');
+            if (questions.length === 0) {
+                list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Belum ada soal pada paket ujian ini.</div>`;
+                return;
+            }
+            const typeOrder = ['mcq', 'tf', 'short', 'matching', 'essay'];
+            const groupedHtml = typeOrder.map(t => {
+                const items = questions.map((q, globalIdx) => ({ q, globalIdx })).filter(x => x.q.type === t);
+                if (items.length === 0) return '';
+                const rows = items.map(({ q, globalIdx }) => {
+                    const isActive = q.active !== false;
+                    return `<div class="p-3.5 rounded-2xl border ${isActive ? 'border-emerald-200 bg-white' : 'border-slate-200 bg-slate-50/70 opacity-65'} flex items-start justify-between gap-3">
+                        <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+                            <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleQuestionActive(${q.id})" class="mt-1 h-4 w-4 accent-emerald-600 rounded shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-sm text-slate-900">#${globalIdx + 1}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${isActive ? '✓ Aktif' : 'Nonaktif'}</span>
+                                </div>
+                                <p class="text-sm text-slate-700 mt-1 break-words">${q.text}</p>
+                            </div>
+                        </label>
+                        <button type="button" onclick="deleteQuestion(${q.id})" class="text-red-500 hover:text-red-700 text-xs font-bold shrink-0 px-2 py-1">Hapus</button>
+                    </div>`;
+                }).join('');
+                return `<div class="space-y-2.5 pt-2">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
+                            ${TYPE_LABELS[t]} <span class="bg-indigo-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">${items.length}</span>
+                        </span>
+                    </div>
+                    <div class="space-y-2">${rows}</div>
+                </div>`;
+            }).join('');
+            list.innerHTML = groupedHtml;
         }
         function getTypeBadge(type) { return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${type.toUpperCase()}</span>`; }
         function renderDosenQuestions() {
@@ -1180,10 +1323,11 @@
         function exportAllResultsCSV() { showToast('Gunakan Google Sheets untuk rekap otomatis.', 'info'); }
 
         function populateStudentIntro() {
+            const activeQs = questions.filter(q => q.active !== false);
             document.getElementById('stu-exam-title').textContent = settings.title;
             document.getElementById('stu-locked-rule').textContent = settings.penaltyMode === 1 ? 'Mode Ketat (Tanpa Toleransi)' : (settings.penaltyMode === 2 ? 'Mode Alarm Peringatan' : 'Mode Bertahap (2x Pelanggaran = Tutup)');
             document.getElementById('stu-duration-info').textContent = `${settings.duration} Menit`;
-            document.getElementById('stu-qcount-info').textContent = `${questions.length} Soal`;
+            document.getElementById('stu-qcount-info').textContent = `${activeQs.length} Soal`;
             const sch = document.getElementById('stu-schedule-info');
             if (settings.openAt || settings.closeAt) {
                 sch.classList.remove('hidden');
@@ -1194,8 +1338,9 @@
         }
 
         function renderStudentQuestions() {
+            const activeQs = questions.filter(q => q.active !== false);
             const box = document.getElementById('exam-questions-container');
-            box.innerHTML = questions.map((q, idx) => {
+            box.innerHTML = activeQs.map((q, idx) => {
                 let inputHtml = '';
                 if (q.type === 'mcq') {
                     inputHtml = (q.options || []).map((opt, oi) => `
@@ -1218,7 +1363,7 @@
                     <div class="space-y-2">${inputHtml}</div>
                 </div>`;
             }).join('');
-            document.getElementById('exam-nav-grid').innerHTML = questions.map((_, idx) => `<button type="button" class="h-9 rounded-lg border text-xs font-bold bg-slate-50">${idx+1}</button>`).join('');
+            document.getElementById('exam-nav-grid').innerHTML = activeQs.map((_, idx) => `<button type="button" class="h-9 rounded-lg border text-xs font-bold bg-slate-50">${idx+1}</button>`).join('');
             updateExamProgress();
         }
         function setAnswer(qId, val) {
@@ -1226,10 +1371,11 @@
             updateExamProgress();
         }
         function updateExamProgress() {
+            const activeQs = questions.filter(q => q.active !== false);
             const done = Object.keys(runtime.answers).length;
-            const total = questions.length || 1;
+            const total = activeQs.length || 1;
             const pct = Math.round((done / total) * 100);
-            document.getElementById('exam-progress-text').textContent = `Sudah Dikerjakan: ${done} / ${questions.length} Soal (${pct}%)`;
+            document.getElementById('exam-progress-text').textContent = `Sudah Dikerjakan: ${done} / ${activeQs.length} Soal (${pct}%)`;
             document.getElementById('exam-progress-bar').style.width = `${pct}%`;
         }
 
@@ -1329,7 +1475,15 @@
         if (paramKode) {
             runtime.isBarcodeMode = true;
             const cleanKode = paramKode.toUpperCase();
+            const matchedExam = examsList.find(ex => ex.settings && ex.settings.code.toUpperCase() === cleanKode);
+            if (matchedExam) {
+                settings = JSON.parse(JSON.stringify(matchedExam.settings));
+                questions = JSON.parse(JSON.stringify(matchedExam.questions));
+            }
+            document.getElementById('view-home').remove();
+            document.getElementById('view-dosen').remove();
             switchView('student-login');
+            document.getElementById('header-badge').textContent = 'Ujian Mahasiswa';
             document.getElementById('stu-code-input').value = cleanKode;
             document.getElementById('stu-code-group').classList.add('hidden');
             document.getElementById('stu-code-verified-badge').classList.remove('hidden');
